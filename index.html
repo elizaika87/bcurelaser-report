@@ -197,6 +197,8 @@ footer .sig span{background:linear-gradient(90deg,var(--meta),#8a5cf6,var(--goog
 .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none;transition:none}.cr,.frow .bar span{transition:none}}
 
+.grid > *, .kpis > *{min-width:0}
+.tbl-wrap{overflow-x:auto}
 @media (max-width:980px){
   .kpis{grid-template-columns:repeat(2,1fr)} .cr-grid{grid-template-columns:repeat(3,1fr)}
   .g2,.g3,.ins{grid-template-columns:1fr} .roas-hero{grid-template-columns:1fr}
@@ -225,15 +227,17 @@ footer .sig span{background:linear-gradient(90deg,var(--meta),#8a5cf6,var(--goog
     <p class="sub" id="h-sub"></p>
     <div class="meta-line" id="h-updated"></div>
     <div class="roas-hero reveal">
-      <div><div class="big num ltr" id="r-roas"></div><div class="lbl">ROAS · שווי מכירות חלקי תקציב מדיה</div></div>
-      <div><div class="mid num" id="r-rev"></div><div class="lbl">שווי מכירות מ-<b>Meta + Google</b></div></div>
+      <div><div class="big num ltr" id="r-roas"></div><div class="lbl">ROAS · שווי מכירות חלקי תקציב מדיה</div><div class="lbl" id="r-roas-vat" style="margin-top:4px"></div></div>
+      <div><div class="mid num" id="r-rev"></div><div class="lbl">שווי מכירות מ<b>כל הדיגיטל</b></div></div>
       <div><div class="mid num" id="r-spend"></div><div class="lbl">תקציב מדיה שנוצל</div></div>
     </div>
   </section>
 
   <section class="block" id="overview">
-    <div class="sec-h reveal"><h2>מבט על</h2><p>כל המדדים מחוברים ישירות לחשבונות המודעות ול-CRM של Zoho.</p></div>
+    <div class="sec-h reveal"><h2>מבט על</h2><p>כל הלידים והמכירות הדיגיטליים של BCureLaser: Meta, Google, אתר ודפי נחיתה, וואטסאפ.</p></div>
+    <div class="lg reveal" style="margin-bottom:14px"><span><i style="background:var(--meta)"></i>Meta</span><span><i style="background:var(--google)"></i>Google</span><span><i style="background:var(--seq2)"></i>אתר ודפי נחיתה</span><span><i style="background:#00a884"></i>וואטסאפ</span></div>
     <div class="kpis" id="kpis"></div>
+    <div class="card reveal" style="margin-top:16px"><h3>לפי ערוץ דיגיטלי</h3><div class="hint">לידים, עסקאות ומכירות לפי מקור המשנה של הליד ב-Zoho</div><div class="tbl-wrap"><table class="tbl" id="t-ch"></table></div></div>
   </section>
 
   <section class="block" id="insights">
@@ -242,7 +246,7 @@ footer .sig span{background:linear-gradient(90deg,var(--meta),#8a5cf6,var(--goog
   </section>
 
   <section class="block" id="funnel">
-    <div class="sec-h reveal"><h2>משפך הלידים</h2><p>מחשיפה ועד עסקה סגורה, Meta ו-Google יחד.</p></div>
+    <div class="sec-h reveal"><h2>משפך הלידים</h2><p>מחשיפה ועד עסקה סגורה. החשיפות והקליקים הם מ-Meta ו-Google, ומשלב הליד נספרים כל הערוצים הדיגיטליים.</p></div>
     <div class="grid g2">
       <div class="card reveal"><h3>מחשיפה למכירה</h3><div class="hint">אחוז ההמרה בין כל שלב לשלב שלפניו</div><div class="funnel" id="fun"></div></div>
       <div class="card reveal"><h3>מאיפה מגיעות המכירות של החברה</h3><div class="hint">שווי מכירות לפי מקור, כל הערוצים, BCureLaser בלבד</div><div class="hb" id="bysrc"></div>
@@ -317,7 +321,8 @@ function render(D){
   const T = D.totals, M = D.platforms.meta, G = D.platforms.google;
   $('#period').textContent = 'דוח ביצועים · ' + D.period.label;
   $('#h-roas').textContent = '₪' + T.roas.toFixed(2);
-  $('#h-sub').textContent = `${nf.format(T.sales)} מכירות מ-${nf.format(T.leads)} לידים ממומנים. ${D.client.name}, ${D.client.legal}.`;
+  $('#h-sub').textContent = `${nf.format(T.sales)} מכירות מ-${nf.format(T.leads)} לידים דיגיטליים: Meta, Google, אתר ודפי נחיתה, וואטסאפ. ${D.client.name}, ${D.client.legal}.`;
+  $('#r-roas-vat').textContent = `${T.roasExVat.toFixed(2)}x בלי מע"מ · ${T.paidRoas.toFixed(2)}x מ-Meta ו-Google בלבד`;
   $('#h-updated').textContent = 'עודכן לאחרונה: ' + new Date(D.period.updated).toLocaleString('he-IL', {dateStyle:'long', timeStyle:'short'});
   $('#r-roas').textContent = T.roas.toFixed(2) + 'x';
   $('#r-rev').textContent = ils(T.revenue);
@@ -325,21 +330,27 @@ function render(D){
   $('#f-scope').textContent = D.scope;
 
   // KPIs
+  const C = Object.fromEntries(D.channels.map(c => [c.key, c]));
+  const s4 = (k, f) => split4(D.channels.map(c => c[k]), f);
   const kp = [
     ['תקציב שנוצל', ils(T.spend), split(M.spend, G.spend, ils)],
-    ['לידים ב-CRM', nf.format(T.leads), split(M.crmLeads, G.crmLeads, nf.format)],
-    ['עלות לליד', ils(T.cpl), split(M.cpl, G.cpl, ils)],
-    ['הזדמנויות (עסקאות)', nf.format(T.deals), split(M.deals, G.deals, nf.format)],
-    ['מכירות', nf.format(T.sales), split(M.sales, G.sales, nf.format)],
-    ['ביטולים', nf.format(T.cancel), split(M.cancel, G.cancel, nf.format)],
-    ['שווי מכירות', ils(T.revenue), split(M.revenue, G.revenue, kfmt)],
-    ['יחס מכירה לליד', pct(T.closeRate), split(M.closeRate, G.closeRate, pct)],
-    ['שווי עסקה ממוצע', ils(T.aov), split(M.aov, G.aov, ils)],
+    ['לידים דיגיטליים', nf.format(T.leads), s4('leads', nf.format)],
+    ['עלות לליד', ils(T.cpl), `<div class="s">כל הלידים הדיגיטליים · Meta+Google בלבד: ${ils(T.spend / T.paidLeads)}</div>`],
+    ['הזדמנויות (עסקאות)', nf.format(T.deals), s4('deals', nf.format)],
+    ['מכירות', nf.format(T.sales), s4('sales', nf.format)],
+    ['ביטולים', nf.format(T.cancel), s4('cancel', nf.format)],
+    ['שווי מכירות', ils(T.revenue), s4('revenue', kfmt)],
+    ['יחס מכירה לליד', pct(T.closeRate), s4('closeRate', pct)],
+    ['שווי עסקה ממוצע', ils(T.aov), s4('aov', ils)],
     ['עלות למכירה', ils(T.cps), split(M.cps, G.cps, ils)],
-    ['ROAS', T.roas.toFixed(2) + 'x', split(M.roas, G.roas, v => v.toFixed(2) + 'x')],
-    ['כולל לידים מהאתר', T.blendedRoas.toFixed(2) + 'x', `<div class="s">ROAS כולל ${nf.format(T.siteSales)} מכירות מהאתר ומוואטסאפ</div>`],
+    ['ROAS', T.roas.toFixed(2) + 'x', `<div class="s">בלי מע"מ: ${T.roasExVat.toFixed(2)}x</div>`],
+    ['ROAS · Meta + Google בלבד', T.paidRoas.toFixed(2) + 'x', split(M.roas, G.roas, v => v.toFixed(2) + 'x')],
   ];
   $('#kpis').innerHTML = kp.map(([k, v, s], i) => `<div class="kpi reveal${i===10?' accent':''}"><div class="k">${k}</div><div class="v num">${v}</div>${s}</div>`).join('');
+
+  $('#t-ch').innerHTML = '<thead><tr><th>ערוץ</th><th>לידים</th><th>עסקאות</th><th>מכירות</th><th>שווי מכירות</th><th>יחס מכירה לליד</th><th>עסקה ממוצעת</th></tr></thead><tbody>' +
+    D.channels.map(c => `<tr><td>${esc(c.name)}</td><td class="num">${nf.format(c.leads)}</td><td class="num">${nf.format(c.deals)}</td><td class="num">${nf.format(c.sales)}</td><td class="num">${ils(c.revenue)}</td><td class="num">${pct(c.closeRate)}</td><td class="num">${ils(c.aov)}</td></tr>`).join('') +
+    `<tr style="font-weight:600"><td>סה"כ דיגיטל</td><td class="num">${nf.format(T.leads)}</td><td class="num">${nf.format(T.deals)}</td><td class="num">${nf.format(T.sales)}</td><td class="num">${ils(T.revenue)}</td><td class="num">${pct(T.closeRate)}</td><td class="num">${ils(T.aov)}</td></tr></tbody>`;
 
   // insights
   const icon = {good:'↗', warn:'!', info:'i'};
@@ -430,6 +441,10 @@ function render(D){
   revealOnScroll();
 }
 
+function split4(vals, f){
+  const cols = ['var(--meta)','var(--google)','var(--seq2)','#00a884'];
+  return `<div class="split" style="flex-wrap:wrap">${vals.map((v,i)=>`<span><i style="background:${cols[i]}"></i>${v==null?'—':f(v)}</span>`).join('')}</div>`;
+}
 function split(m, g, f){
   return `<div class="split"><span><i style="background:var(--meta)"></i>${m==null?'—':f(m)}</span><span><i style="background:var(--google)"></i>${g==null?'—':f(g)}</span></div>`;
 }
