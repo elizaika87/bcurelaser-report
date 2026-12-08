@@ -249,7 +249,7 @@ footer .sig span{background:linear-gradient(90deg,var(--meta),#8a5cf6,var(--goog
     <div class="sec-h reveal"><h2>משפך הלידים</h2><p>מחשיפה ועד עסקה סגורה. החשיפות והקליקים הם מ-Meta ו-Google, ומשלב הליד נספרים כל הערוצים הדיגיטליים.</p></div>
     <div class="grid g2">
       <div class="card reveal"><h3>מחשיפה למכירה</h3><div class="hint">אחוז ההמרה בין כל שלב לשלב שלפניו</div><div class="funnel" id="fun"></div></div>
-      <div class="card reveal"><h3>מאיפה מגיעות המכירות של החברה</h3><div class="hint">שווי מכירות לפי מקור, כל הערוצים, BCureLaser בלבד</div><div class="hb" id="bysrc"></div>
+      <div class="card reveal"><h3>מאיפה מגיעות המכירות של החברה</h3><div class="hint">שווי מכירות לפי מקור, BCureLaser בלבד</div><div class="hb" id="bysrc"></div>
         <div class="note" id="bysrc-note"></div></div>
     </div>
   </section>
@@ -370,7 +370,7 @@ function render(D){
   const RS = D.revenueBySource.slice(0, 8), maxR = RS[0].v;
   const srcColor = k => k === 'Meta' ? 'var(--meta)' : k === 'Google' ? 'var(--google)' : 'var(--other)';
   $('#bysrc').innerHTML = RS.map(r => `<div class="hb-row" data-tip="${esc(r.k)}|${ils(r.v)}"><div class="t">${esc(r.k)}</div><div class="tr"><span style="width:${r.v/maxR*100}%;background:${srcColor(r.k)}"></span></div><div class="n num">${kfmt(r.v)}</div></div>`).join('');
-  $('#bysrc-note').textContent = `Meta ו-Google יחד: ${pct(T.paidShareOfRevenue)} משווי המכירות של BCureLaser בתקופה (${ils(T.companyRevenue)}, ${nf.format(T.companySales)} מכירות בכל הערוצים).`;
+  $('#bysrc-note').textContent = `Meta ו-Google יחד: ${pct(T.paidShareOfRevenue)} משווי המכירות של BCureLaser בתקופה (${ils(T.companyRevenue)}, ${nf.format(T.companySales)} מכירות).`;
 
   // platforms
   $('#plats').innerHTML = [['Meta', M, 'var(--meta)'], ['Google', G, 'var(--google)']].map(([nm, P, c]) => {
