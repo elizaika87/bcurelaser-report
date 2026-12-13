@@ -20,10 +20,11 @@
   --warn:#b26a00; --warn-bg:rgba(251,179,21,.16);
   --info:#1b64be; --info-bg:rgba(37,125,224,.10);
   --crit:#dc3c3d;
+  --band:rgba(37,125,224,.07);
   --shadow:0 1px 2px rgba(0,0,0,.04), 0 8px 28px rgba(0,0,0,.05);
   --r:22px;
 }
-@media (prefers-color-scheme: dark){
+@media screen and (prefers-color-scheme: dark){
   :root{
     color-scheme: dark;
     --page:#000; --surface:#161617; --surface-2:#1c1c1e;
@@ -34,6 +35,7 @@
     --good:#53c556; --good-bg:rgba(83,197,86,.14);
     --warn:#fbb315; --warn-bg:rgba(251,179,21,.14);
     --info:#6aabf1; --info-bg:rgba(51,140,237,.16);
+    --band:rgba(51,140,237,.12);
     --shadow:none;
   }
 }
@@ -44,6 +46,7 @@ body{font-family:"Heebo",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,s
 .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
 .num{font-variant-numeric:tabular-nums}
 .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+button{font-family:inherit;cursor:pointer}
 
 /* nav */
 .nav{position:sticky;top:0;z-index:20;backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
@@ -54,9 +57,25 @@ body{font-family:"Heebo",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,s
 .nav nav{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;margin-inline-start:auto}
 .nav nav a{color:var(--ink-2);text-decoration:none;font-size:13px;white-space:nowrap;transition:color .2s}
 .nav nav a:hover{color:var(--ink)}
+.chip{border:1px solid var(--hair);background:var(--surface);color:var(--ink);font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;white-space:nowrap;
+  transition:background .2s,transform .15s}
+.chip:hover{background:var(--surface-2)} .chip:active{transform:scale(.97)}
+.chip.dark{background:var(--ink);color:var(--page);border-color:transparent}
+.chip.dark:hover{opacity:.88}
+
+/* range filter */
+.ranges{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:26px}
+.seg{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:2px;background:var(--surface);border:1px solid var(--hair);border-radius:999px;padding:4px;box-shadow:var(--shadow)}
+.seg button{border:0;background:transparent;color:var(--ink-2);font-size:13px;font-weight:500;padding:7px 14px;border-radius:999px;transition:background .2s,color .2s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--page);font-weight:600}
+.custom{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--ink-2)}
+.custom[hidden]{display:none}
+.custom input{font-family:inherit;font-size:13px;padding:6px 10px;border-radius:10px;border:1px solid var(--hair);background:var(--surface);color:var(--ink)}
+.range-note{font-size:12px;color:var(--ink-3)}
 
 /* hero */
-.hero{padding:72px 0 40px;text-align:center}
+.hero{padding:44px 0 40px;text-align:center}
 .eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--ink-2);background:var(--surface);border:1px solid var(--hair);
   padding:6px 14px;border-radius:999px}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px var(--good-bg)}
@@ -84,6 +103,7 @@ section.block{padding:56px 0 8px}
 .card .hint{font-size:13px;color:var(--ink-2);margin-top:2px}
 .grid{display:grid;gap:16px}
 .g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+.empty{font-size:14px;color:var(--ink-3);padding:18px 0}
 
 /* KPI */
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
@@ -106,6 +126,8 @@ section.block{padding:56px 0 8px}
 .insight p{font-size:14px;color:var(--ink-2)}
 .ai-tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;
   background:linear-gradient(90deg,rgba(37,125,224,.12),rgba(138,92,246,.12),rgba(244,114,48,.12));color:var(--ink)}
+.ins-note{display:flex;gap:10px;align-items:flex-start;background:var(--info-bg);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--ink);margin-bottom:14px}
+.ins-note[hidden]{display:none}
 
 /* funnel */
 .funnel{display:flex;flex-direction:column;gap:8px;margin-top:18px}
@@ -137,8 +159,9 @@ section.block{padding:56px 0 8px}
 .chart{position:relative;margin-top:14px}
 .chart svg{display:block;width:100%;height:auto;overflow:visible}
 .chart text{font-family:inherit;font-size:11px;fill:var(--ink-3)}
-.lg{display:flex;gap:16px;font-size:12px;color:var(--ink-2);margin-top:10px}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--ink-2);margin-top:10px}
 .lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-inline-end:6px;vertical-align:middle}
+.lg i.band{height:10px;width:14px;background:var(--band);border:1px solid var(--seq1)}
 .tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--hair);box-shadow:0 8px 24px rgba(0,0,0,.12);
   border-radius:12px;padding:9px 12px;font-size:12px;min-width:140px;opacity:0;transition:opacity .12s;z-index:5;white-space:nowrap}
 .tip b{display:block;font-size:12px;margin-bottom:4px;color:var(--ink)}
@@ -173,6 +196,7 @@ section.block{padding:56px 0 8px}
 .cr .stats b{display:block;font-size:14px;color:var(--ink);font-weight:600}
 .pill{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px}
 .pill.good{background:var(--good-bg);color:var(--good)} .pill.warn{background:var(--warn-bg);color:var(--warn)}
+.more{display:flex;justify-content:center;margin-top:18px}
 
 /* tables */
 .tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
@@ -193,21 +217,63 @@ footer{padding:70px 0 50px;text-align:center;color:var(--ink-3);font-size:13px}
 footer .sig{font-size:15px;color:var(--ink);font-weight:600;letter-spacing:.02em}
 footer .sig span{background:linear-gradient(90deg,var(--meta),#8a5cf6,var(--google));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
 
+.print-head{display:none}
+
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
 .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none;transition:none}.cr,.frow .bar span{transition:none}}
 
 .grid > *, .kpis > *{min-width:0}
-.tbl-wrap{overflow-x:auto}
-@media (max-width:980px){
+@media screen and (max-width:980px){
   .kpis{grid-template-columns:repeat(2,1fr)} .cr-grid{grid-template-columns:repeat(3,1fr)}
   .g2,.g3,.ins{grid-template-columns:1fr} .roas-hero{grid-template-columns:1fr}
   .roas-hero > div + div{border-inline-start:0;border-top:1px solid var(--hair)}
 }
-@media (max-width:600px){
+@media screen and (max-width:600px){
   .wrap{padding:0 16px} .cr-grid{grid-template-columns:repeat(2,1fr)} .big{font-size:52px}
   .frow{grid-template-columns:90px 1fr 92px;gap:8px} .hb-row{grid-template-columns:120px 1fr 40px}
   .nav nav{display:none} .plat dl{grid-template-columns:repeat(2,1fr)} .plat dl div:nth-child(3n+2){border-inline:0}
+  .seg button{padding:6px 10px;font-size:12px}
+  #range-chip{display:none}
+}
+
+/* ---------- designed PDF (print) ---------- */
+@page{size:A4;margin:12mm 11mm 14mm}
+@media print{
+  :root{--shadow:none}
+  html,body{background:#fff !important}
+  body{font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .nav,.ranges,.more,.tip{display:none !important}
+  .wrap{max-width:none;padding:0}
+  .reveal{opacity:1 !important;transform:none !important;transition:none !important}
+  .print-head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1d1d1f;padding-bottom:8px;margin-bottom:6px;font-size:11px;color:#6e6e73}
+  .print-head b{font-size:14px;color:#1d1d1f;letter-spacing:-.01em}
+  .print-head .sig span{background:linear-gradient(90deg,#257de0,#8a5cf6,#f47230);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+  .hero{padding:18px 0 10px}
+  .hero h1{font-size:40px;margin:12px 0 8px}
+  .hero p.sub{font-size:14px}
+  .roas-hero{margin-top:18px;border-radius:16px}
+  .roas-hero > div{padding:16px 18px}
+  .big{font-size:40px} .mid{font-size:24px}
+  section.block{padding:22px 0 0}
+  .sec-h{margin-bottom:10px}
+  .sec-h h2{font-size:24px}
+  .sec-h p{font-size:12px}
+  .card,.kpi,.insight,.cr{border:1px solid #e3e3e6;box-shadow:none;break-inside:avoid;page-break-inside:avoid}
+  .card{padding:14px;border-radius:14px}
+  .kpis{grid-template-columns:repeat(4,1fr);gap:8px}
+  .kpi{padding:10px 12px;border-radius:12px} .kpi .v{font-size:20px}
+  .g2,.ins{grid-template-columns:repeat(2,1fr)} .grid{gap:10px}
+  .insight{padding:12px 14px;border-radius:12px} .insight p{font-size:11px} .insight h4{font-size:13px}
+  .cr-grid{grid-template-columns:repeat(5,1fr);gap:8px}
+  .cr{border-radius:12px} .cr .nm{font-size:11px} .cr .stats b{font-size:11px}
+  .tbl{font-size:11px} .tbl td{padding:7px 6px} .tbl th{padding:6px}
+  .plat dd{font-size:14px} .plat dl div{padding:8px 14px}
+  .frow .bar span{transition:none}
+  #platforms,#creatives,#objections{break-before:page;page-break-before:always}
+  .sec-h,h3{break-after:avoid}
+  footer{padding:24px 0 0}
+  a{color:inherit;text-decoration:none}
 }
 </style>
 </head>
@@ -218,10 +284,30 @@ footer .sig span{background:linear-gradient(90deg,var(--meta),#8a5cf6,var(--goog
     <a href="#overview">סקירה</a><a href="#insights">תובנות AI</a><a href="#funnel">משפך</a><a href="#platforms">פלטפורמות</a>
     <a href="#trend">מגמות</a><a href="#creatives">קריאייטיב</a><a href="#campaigns">קמפיינים</a><a href="#objections">התנגדויות</a>
   </nav>
+  <button class="chip" id="range-chip" title="שינוי טווח התאריכים"></button>
+  <button class="chip dark" id="pdf" title="הורדת הדוח כקובץ PDF לפי הטווח שנבחר">הורדת PDF</button>
 </div></header>
 
 <main class="wrap">
-  <section class="hero">
+  <div class="print-head"><div><b>BCureLaser · דוח ביצועים</b> · <span id="ph-period"></span></div><div class="sig">Geek Digital · Produced by <span>ELI ZAIKA</span></div></div>
+  <section class="hero" id="top">
+    <div class="ranges" id="ranges">
+      <div class="seg" role="group" aria-label="טווח תאריכים">
+        <button data-r="yesterday">אתמול</button>
+        <button data-r="7">7 ימים</button>
+        <button data-r="mtd">החודש</button>
+        <button data-r="prev">חודש קודם</button>
+        <button data-r="30">30 יום</button>
+        <button data-r="90">90 יום</button>
+        <button data-r="custom">בחירת תאריכים</button>
+      </div>
+      <div class="custom" id="custom" hidden>
+        <label>מתאריך <input type="date" id="d-from"></label>
+        <label>עד <input type="date" id="d-to"></label>
+        <button class="chip dark" id="d-apply">הצג</button>
+      </div>
+      <div class="range-note" id="range-note"></div>
+    </div>
     <div class="eyebrow"><span class="dot"></span><span id="period"></span></div>
     <h1>הפרסום מחזיר<br><span class="grad" id="h-roas"></span> על כל שקל.</h1>
     <p class="sub" id="h-sub"></p>
@@ -242,13 +328,15 @@ footer .sig span{background:linear-gradient(90deg,var(--meta),#8a5cf6,var(--goog
 
   <section class="block" id="insights">
     <div class="sec-h reveal"><h2>תובנות</h2><span class="ai-tag">✦ נוצר עם AI מנתוני הדוח</span></div>
+    <div class="ins-note" id="ins-note" hidden></div>
     <div class="ins" id="ins"></div>
   </section>
 
   <section class="block" id="funnel">
     <div class="sec-h reveal"><h2>משפך הלידים</h2><p>מחשיפה ועד עסקה סגורה. החשיפות והקליקים הם מ-Meta ו-Google, ומשלב הליד נספרים כל הערוצים הדיגיטליים.</p></div>
     <div class="grid g2">
-      <div class="card reveal"><h3>מחשיפה למכירה</h3><div class="hint">אחוז ההמרה בין כל שלב לשלב שלפניו</div><div class="funnel" id="fun"></div></div>
+      <div class="card reveal"><h3>מחשיפה למכירה</h3><div class="hint">אחוז ההמרה בין כל שלב לשלב שלפניו</div><div class="funnel" id="fun"></div>
+        <div class="note">סקאלה לוגריתמית, כדי שכל השלבים יהיו קריאים.</div></div>
       <div class="card reveal"><h3>מאיפה מגיעות המכירות של החברה</h3><div class="hint">שווי מכירות לפי מקור, BCureLaser בלבד</div><div class="hb" id="bysrc"></div>
         <div class="note" id="bysrc-note"></div></div>
     </div>
@@ -260,22 +348,23 @@ footer .sig span{background:linear-gradient(90deg,var(--meta),#8a5cf6,var(--goog
   </section>
 
   <section class="block" id="trend">
-    <div class="sec-h reveal"><h2>מגמות · 30 יום</h2><p>הוצאה יומית והמרות לפי הפלטפורמה.</p></div>
+    <div class="sec-h reveal"><h2 id="trend-h">מגמות</h2><p id="trend-p">הוצאה יומית והמרות לפי הפלטפורמה.</p></div>
     <div class="grid g2">
       <div class="card reveal"><h3>הוצאה יומית</h3><div class="hint">₪ לפי יום</div><div class="chart" id="c-spend"></div>
-        <div class="lg"><span><i style="background:var(--meta)"></i>Meta</span><span><i style="background:var(--google)"></i>Google</span></div></div>
+        <div class="lg"><span><i style="background:var(--meta)"></i>Meta</span><span><i style="background:var(--google)"></i>Google</span><span class="band-lg"><i class="band"></i>הטווח שנבחר</span></div></div>
       <div class="card reveal"><h3>המרות יומיות</h3><div class="hint">לידים ב-Meta · המרות ב-Google</div><div class="chart" id="c-conv"></div>
-        <div class="lg"><span><i style="background:var(--meta)"></i>Meta</span><span><i style="background:var(--google)"></i>Google</span></div></div>
+        <div class="lg"><span><i style="background:var(--meta)"></i>Meta</span><span><i style="background:var(--google)"></i>Google</span><span class="band-lg"><i class="band"></i>הטווח שנבחר</span></div></div>
     </div>
   </section>
 
   <section class="block" id="creatives">
-    <div class="sec-h reveal"><h2>מה עובד במודעות</h2><p>דירוג המודעות לפי עלות לתוצאה, מהזולה ליקרה.</p></div>
+    <div class="sec-h reveal"><h2>מה עובד במודעות</h2><p id="cr-p">דירוג המודעות לפי עלות לתוצאה, מהזולה ליקרה.</p></div>
     <div class="cr-grid" id="cr"></div>
+    <div class="more"><button class="chip" id="cr-more" hidden></button></div>
   </section>
 
   <section class="block" id="campaigns">
-    <div class="sec-h reveal"><h2>קמפיינים</h2><p>פירוט ביצועים לפי קמפיין בתקופת הדוח.</p></div>
+    <div class="sec-h reveal"><h2>קמפיינים</h2><p>פירוט ביצועים לפי קמפיין בטווח שנבחר.</p></div>
     <div class="card reveal"><h3>Meta</h3><div class="tbl-wrap"><table class="tbl" id="t-meta"></table></div></div>
     <div class="grid g2" style="margin-top:16px">
       <div class="card reveal"><h3>Google</h3><div class="tbl-wrap"><table class="tbl" id="t-google"></table></div></div>
@@ -284,13 +373,13 @@ footer .sig span{background:linear-gradient(90deg,var(--meta),#8a5cf6,var(--goog
   </section>
 
   <section class="block" id="objections">
-    <div class="sec-h reveal"><h2>התנגדויות מהשטח</h2><p>הסיבות שנציגי המכירות מתעדים ב-Zoho, לפי מקור הליד. מדגם של 90 הימים האחרונים.</p></div>
+    <div class="sec-h reveal"><h2>התנגדויות מהשטח</h2><p>הסיבות שנציגי המכירות מתעדים ב-Zoho, לפי מקור הליד. מדגם של 90 הימים האחרונים, ללא תלות בטווח שנבחר.</p></div>
     <div class="grid g2">
       <div class="card reveal"><h3>למה לא קנו</h3><div class="hint" id="obj-hint"></div><div class="hb" id="obj"></div>
         <div class="lg" style="margin-top:14px"><span><i style="background:var(--meta);height:8px;width:8px"></i>Facebook</span><span><i style="background:var(--google);height:8px;width:8px"></i>Google</span><span><i style="background:var(--other);height:8px;width:8px"></i>אחר</span></div></div>
       <div class="card reveal"><h3>למה לא הייתה שיחה</h3><div class="hint">שדה "סיבת לא פנה כלל"</div><div class="hb" id="nocon"></div>
         <div class="lg" style="margin-top:14px"><span><i style="background:var(--meta);height:8px;width:8px"></i>Facebook</span><span><i style="background:var(--google);height:8px;width:8px"></i>Google</span><span><i style="background:var(--other);height:8px;width:8px"></i>אחר</span></div></div>
-      <div class="card reveal"><h3>מוקד הכאב של הלידים</h3><div class="hint">לפי טופס הלידים בפייסבוק, דצמבר</div><div class="hb" id="pain"></div></div>
+      <div class="card reveal"><h3>מוקד הכאב של הלידים</h3><div class="hint" id="pain-hint"></div><div class="hb" id="pain"></div></div>
       <div class="card reveal"><h3>המכשיר שהוצע</h3><div class="hint">בלידים שתועדה להם התנגדות</div><div class="hb" id="dev"></div></div>
     </div>
     <div class="callout reveal" id="hyg"></div>
@@ -307,35 +396,186 @@ footer .sig span{background:linear-gradient(90deg,var(--meta),#8a5cf6,var(--goog
 const $ = s => document.querySelector(s);
 const nf = new Intl.NumberFormat('he-IL', {maximumFractionDigits:0});
 const n1 = new Intl.NumberFormat('he-IL', {maximumFractionDigits:1});
-const ils = v => v == null ? '—' : '₪' + nf.format(v);
-const kfmt = v => v >= 1000 ? '₪' + n1.format(v/1000) + 'K' : '₪' + nf.format(v);
-const pct = v => v == null ? '—' : n1.format(v*100) + '%';
+const ok = v => v != null && isFinite(v);
+const ils = v => !ok(v) ? '—' : '₪' + nf.format(v);
+const kfmt = v => !ok(v) ? '—' : v >= 1000 ? '₪' + n1.format(v/1000) + 'K' : '₪' + nf.format(v);
+const pct = v => !ok(v) ? '—' : n1.format(v*100) + '%';
+const xf = v => !ok(v) ? '—' : v.toFixed(2) + 'x';
+const dv = (a, b) => b ? a / b : null;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-fetch('data.json?v=' + Date.now()).then(r => r.json()).then(render).catch(e => {
+/* ---------- dates ---------- */
+const P = s => { const [y,m,d] = s.split('-').map(Number); return new Date(Date.UTC(y, m-1, d)); };
+const F = d => d.toISOString().slice(0,10);
+const addD = (s, n) => { const d = P(s); d.setUTCDate(d.getUTCDate() + n); return F(d); };
+const dm = new Intl.DateTimeFormat('he-IL', {day:'numeric', month:'long', timeZone:'UTC'});
+const dOnly = new Intl.DateTimeFormat('he-IL', {day:'numeric', timeZone:'UTC'});
+const mOnly = new Intl.DateTimeFormat('he-IL', {month:'long', timeZone:'UTC'});
+function rangeLabel(a, b){
+  const A = P(a), B = P(b), y = B.getUTCFullYear();
+  if (a === b) return `${dm.format(A)} ${y}`;
+  if (a.slice(0,7) === b.slice(0,7)) return `${dOnly.format(A)}–${dOnly.format(B)} ב${mOnly.format(B)} ${y}`;
+  return `${dm.format(A)} – ${dm.format(B)} ${y}`;
+}
+const todayIL = () => new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Jerusalem'}).format(new Date());
+
+let D, S, state = {key:'mtd', from:null, to:null, showAllAds:false}, first = true;
+
+fetch('data.json?v=' + Date.now()).then(r => r.json()).then(d => {
+  D = d; S = D.series;
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('r')) setRange(h.get('r'), h.get('from'), h.get('to')); else setRange('mtd');
+  wireControls(); wireTips();
+}).catch(e => {
   document.querySelector('main').insertAdjacentHTML('afterbegin', '<p style="padding:40px;text-align:center">שגיאה בטעינת הנתונים</p>');
   console.error(e);
 });
 
-function render(D){
-  const T = D.totals, M = D.platforms.meta, G = D.platforms.google;
-  $('#period').textContent = 'דוח ביצועים · ' + D.period.label;
-  $('#h-roas').textContent = '₪' + T.roas.toFixed(2);
+function bounds(key, f, t){
+  const first = S.days[0], last = S.days[S.days.length-1];
+  const clamp = s => s < first ? first : s > last ? last : s;
+  let y = addD(todayIL(), -1); if (y > last) y = last;
+  switch (key){
+    case 'yesterday': return [y, y];
+    case '7':  return [clamp(addD(last, -6)), last];
+    case '30': return [clamp(addD(last, -29)), last];
+    case '90': return [first, last];
+    case 'prev': { const m1 = last.slice(0,8) + '01', pe = addD(m1, -1); return [clamp(pe.slice(0,8) + '01'), clamp(pe)]; }
+    case 'custom': { let a = clamp(f || first), b = clamp(t || last); if (a > b) [a, b] = [b, a]; return [a, b]; }
+    default: return [clamp(last.slice(0,8) + '01'), last];
+  }
+}
+
+function setRange(key, f, t){
+  const [a, b] = bounds(key, f, t);
+  state = {...state, key, from:a, to:b, showAllAds:false};
+  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.r === key));
+  $('#custom').hidden = key !== 'custom';
+  $('#d-from').value = a; $('#d-to').value = b;
+  $('#d-from').min = $('#d-to').min = S.days[0]; $('#d-from').max = $('#d-to').max = S.days[S.days.length-1];
+  const hp = new URLSearchParams({r:key}); if (key === 'custom'){ hp.set('from', a); hp.set('to', b); }
+  history.replaceState(null, '', '#' + hp.toString());
+  render(compute(a, b));
+}
+
+function wireControls(){
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.r === 'custom'){ $('#custom').hidden = false; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#d-from').focus(); return; }
+    setRange(b.dataset.r);
+  }));
+  $('#d-apply').addEventListener('click', () => setRange('custom', $('#d-from').value, $('#d-to').value));
+  $('#range-chip').addEventListener('click', () => $('#top').scrollIntoView({behavior:'smooth'}));
+  $('#cr-more').addEventListener('click', () => { state.showAllAds = !state.showAllAds; render(compute(state.from, state.to)); });
+  $('#pdf').addEventListener('click', () => {
+    const t = document.title;
+    document.title = `BCureLaser - דוח ביצועים - ${rangeLabel(state.from, state.to)}`;
+    const all = state.showAllAds; if (all){ state.showAllAds = false; render(compute(state.from, state.to)); }
+    window.print();
+    document.title = t;
+    if (all){ state.showAllAds = true; render(compute(state.from, state.to)); }
+  });
+}
+
+/* ---------- aggregate the daily series for a date range ---------- */
+function compute(from, to){
+  const a = S.days.indexOf(from), b = S.days.indexOf(to), inR = i => i >= a && i <= b, L = S.labels;
+  const mc = S.metaCamps.map(c => ({...c, spend:0, impr:0, clicks:0, results:0}));
+  S.metaCampRows.forEach(([d,ci,sp,im,cl,rs]) => { if (inR(d)){ const c = mc[ci]; c.spend += sp; c.impr += im; c.clicks += cl; c.results += rs; } });
+  const gcs = S.googleCamps.map(c => ({...c, spend:0, impr:0, clicks:0, results:0, isW:0, isI:0}));
+  S.googleRows.forEach(([d,ci,sp,im,cl,cv,is]) => { if (inR(d)){ const c = gcs[ci]; c.spend += sp; c.impr += im; c.clicks += cl; c.results += cv; if (is != null){ c.isW += is*im; c.isI += im; } } });
+  gcs.forEach(c => c.is = dv(c.isW, c.isI));
+  const ads = S.metaAds.map(x => ({...x, spend:0, impr:0, clicks:0, results:0}));
+  S.metaAdRows.forEach(([d,ai,sp,im,cl,lc,rs]) => { if (inR(d)){ const x = ads[ai]; x.spend += sp; x.impr += im; x.clicks += cl; x.results += rs; } });
+  const kws = S.keywords.map(k => ({k, spend:0, clicks:0, conv:0}));
+  S.kwRows.forEach(([d,ki,sp,cl,cv]) => { if (inR(d)){ const k = kws[ki]; k.spend += sp; k.clicks += cl; k.conv += cv; } });
+
+  // CRM deals
+  const chOf = (src, sub) => src !== 'd' ? 'offline' : ({fb:'meta', gg:'google', wa:'whatsapp'}[sub] || 'site');
+  const ch = {}; const C = k => ch[k] || (ch[k] = {deals:0, sales:0, units:0, revenue:0, cancel:0, lost:0, open:0});
+  const bySrc = {}; let allRev = 0, allSales = 0;
+  S.crmDeals.forEach(([d,src,sub,st,n,s,u,r]) => {
+    if (!inR(d)) return;
+    const c = C(chOf(src, sub));
+    c.deals += n; c.sales += s; c.units += u; c.revenue += r;
+    if (st === 'X' || st === 'R') c.cancel += n; else if (st === 'N' || st === 'K') c.lost += n; else if ('OHP'.includes(st)) c.open += n - s;
+    if (s){ const k = src === 'd' ? (L.sub[sub] || sub) : (L.src[src] || 'אחר'); bySrc[k] = (bySrc[k] || 0) + r; allRev += r; allSales += s; }
+  });
+  // CRM leads
+  const lc = {}, lstat = {}, lch = {meta:0, google:0, site:0, whatsapp:0}; let leadsAll = 0;
+  const LCH = {fb:'meta', gg:'google', wa:'whatsapp'};
+  S.crmLeads.forEach(([d,sub,st,n]) => {
+    if (!inR(d)) return;
+    lc[sub] = (lc[sub] || 0) + n; leadsAll += n; lch[LCH[sub] || 'site'] += n;
+    const lb = L.lstatus[st] || st; (lstat[sub] || (lstat[sub] = {}))[lb] = ((lstat[sub] || {})[lb] || 0) + n;
+  });
+  const pains = {}; S.crmPain.forEach(([d,sub,code,n]) => { if (inR(d)){ const k = L.pain[code]; pains[k] = (pains[k] || 0) + n; } });
+
+  const sum = (arr, k) => arr.reduce((t, x) => t + x[k], 0);
+  const plat = (camps, key, sub) => {
+    const spend = sum(camps, 'spend'), impr = sum(camps, 'impr'), clicks = sum(camps, 'clicks'), c = C(key), leads = lc[sub] || 0;
+    const st = Object.entries(lstat[sub] || {}).sort((x, y) => y[1] - x[1]);
+    return {spend, impr, clicks, ctr:dv(clicks, impr), cpc:dv(spend, clicks), platformResults:sum(camps, 'results'),
+      crmLeads:leads, cpl:dv(spend, leads), deals:c.deals, sales:c.sales, units:c.units, revenue:c.revenue,
+      cancel:c.cancel, lost:c.lost, open:c.open, cps:dv(spend, c.sales), roas:dv(c.revenue, spend),
+      closeRate:dv(c.sales, leads), aov:dv(c.revenue, c.sales), leadStatus:Object.fromEntries(st)};
+  };
+  const M = plat(mc, 'meta', 'fb'), G = plat(gcs, 'google', 'gg');
+  const channels = ['meta','google','site','whatsapp'].map(k => { const c = C(k); return {key:k, name:L.chName[k], leads:lch[k], deals:c.deals, sales:c.sales,
+    units:c.units, revenue:c.revenue, cancel:c.cancel, closeRate:dv(c.sales, lch[k]), aov:dv(c.revenue, c.sales)}; });
+  const dig = Object.fromEntries(['leads','deals','sales','units','revenue','cancel'].map(k => [k, sum(channels, k)]));
+  const spend = M.spend + G.spend, paidRev = M.revenue + G.revenue, site = C('site');
+  const VAT = 1.18;
+  const totals = {spend, impr:M.impr + G.impr, clicks:M.clicks + G.clicks, leads:dig.leads, cpl:dv(spend, dig.leads), deals:dig.deals,
+    sales:dig.sales, units:dig.units, cancel:dig.cancel, revenue:dig.revenue, roas:dv(dig.revenue, spend), roasExVat:dv(dig.revenue / VAT, spend),
+    cps:dv(spend, dig.sales), closeRate:dv(dig.sales, dig.leads), aov:dv(dig.revenue, dig.sales),
+    paidLeads:(lc.fb || 0) + (lc.gg || 0), paidSales:M.sales + G.sales, paidRevenue:paidRev,
+    paidRoas:dv(paidRev, spend), paidRoasExVat:dv(paidRev / VAT, spend), digitalLeadsAll:leadsAll,
+    siteRevenue:site.revenue, companyRevenue:allRev, companySales:allSales, paidShareOfRevenue:dv(paidRev, allRev)};
+
+  // ads ranking: ads with 3+ results by cheapest cost per result, then 1–2 results (too few to judge), then no results by spend
+  const tier = x => x.results >= 3 ? 0 : x.results > 0 ? 1 : 2;
+  const adList = ads.filter(x => x.spend > 0).map(x => ({...x, cpr:x.results ? x.spend / x.results : null, ctr:dv(x.clicks, x.impr),
+    img:`assets/creatives/${x.id}.jpg`}))
+    .sort((x, y) => tier(x) - tier(y) || (x.cpr ?? -x.spend) - (y.cpr ?? -y.spend));
+
+  // trend window: the range itself, or the 30 days ending at its last day when the range is shorter
+  const wa = Math.max(0, Math.min(a, b - 29)), idx = []; for (let i = wa; i <= b; i++) idx.push(i);
+  const dayTot = (rows, ci) => { const o = idx.map(() => 0); rows.forEach(r => { if (r[0] >= wa && r[0] <= b) o[r[0] - wa] += r[ci]; }); return o; };
+  const trend = {labels:idx.map(i => S.days[i]), metaSpend:dayTot(S.metaCampRows, 2), googleSpend:dayTot(S.googleRows, 2),
+    metaConv:dayTot(S.metaCampRows, 5), googleConv:dayTot(S.googleRows, 5), band:wa < a ? [a - wa, b - wa] : null};
+
+  return {from, to, label:rangeLabel(from, to), days:b - a + 1, totals, platforms:{meta:M, google:G}, channels,
+    revenueBySource:Object.entries(bySrc).sort((x, y) => y[1] - x[1]).map(([k, v]) => ({k, v})),
+    funnel:[{k:'חשיפות', v:totals.impr}, {k:'קליקים', v:totals.clicks}, {k:'לידים ב-CRM', v:dig.leads},
+      {k:'הזדמנויות', v:dig.deals}, {k:'מכירות', v:dig.sales}, {k:'ביטולים', v:dig.cancel}],
+    metaCampaigns:mc.filter(c => c.spend > 0).sort((x, y) => y.spend - x.spend),
+    googleCampaigns:gcs.filter(c => c.spend > 0).sort((x, y) => y.spend - x.spend),
+    ads:adList, keywords:kws.filter(k => k.spend > 0).sort((x, y) => y.spend - x.spend).slice(0, 8).map(k => ({...k, cpa:k.conv ? k.spend / k.conv : null})),
+    pain:Object.entries(pains).sort((x, y) => y[1] - x[1]).map(([k, v]) => ({k, v})), trend};
+}
+
+/* ---------- render ---------- */
+function render(V){
+  const T = V.totals, M = V.platforms.meta, G = V.platforms.google;
+  const isDefault = V.from === D.period.from && V.to === D.period.to;
+  $('#period').textContent = 'דוח ביצועים · ' + V.label;
+  $('#ph-period').textContent = V.label;
+  $('#range-chip').textContent = V.label;
+  $('#range-note').textContent = `${nf.format(V.days)} ${V.days === 1 ? 'יום' : 'ימים'} · נתונים זמינים מ-${rangeLabel(S.days[0], S.days[0])}`;
+  $('#h-roas').textContent = ok(T.roas) ? '₪' + T.roas.toFixed(2) : '—';
   $('#h-sub').textContent = `${nf.format(T.sales)} מכירות מ-${nf.format(T.leads)} לידים דיגיטליים: Meta, Google, אתר ודפי נחיתה, וואטסאפ. ${D.client.name}, ${D.client.legal}.`;
-  $('#r-roas-vat').textContent = `${T.roasExVat.toFixed(2)}x בלי מע"מ · ${T.paidRoas.toFixed(2)}x מ-Meta ו-Google בלבד`;
+  $('#r-roas-vat').textContent = `${xf(T.roasExVat)} בלי מע"מ · ${xf(T.paidRoas)} מ-Meta ו-Google בלבד`;
   $('#h-updated').textContent = 'עודכן לאחרונה: ' + new Date(D.period.updated).toLocaleString('he-IL', {dateStyle:'long', timeStyle:'short'});
-  $('#r-roas').textContent = T.roas.toFixed(2) + 'x';
+  $('#r-roas').textContent = xf(T.roas);
   $('#r-rev').textContent = ils(T.revenue);
   $('#r-spend').textContent = ils(T.spend);
   $('#f-scope').textContent = D.scope;
 
-  // KPIs
-  const C = Object.fromEntries(D.channels.map(c => [c.key, c]));
-  const s4 = (k, f) => split4(D.channels.map(c => c[k]), f);
+  const s4 = (k, f) => split4(V.channels.map(c => c[k]), f);
   const kp = [
     ['תקציב שנוצל', ils(T.spend), split(M.spend, G.spend, ils)],
     ['לידים דיגיטליים', nf.format(T.leads), s4('leads', nf.format)],
-    ['עלות לליד', ils(T.cpl), `<div class="s">כל הלידים הדיגיטליים · Meta+Google בלבד: ${ils(T.spend / T.paidLeads)}</div>`],
+    ['עלות לליד', ils(T.cpl), `<div class="s">כל הלידים הדיגיטליים · Meta+Google בלבד: ${ils(dv(T.spend, T.paidLeads))}</div>`],
     ['הזדמנויות (עסקאות)', nf.format(T.deals), s4('deals', nf.format)],
     ['מכירות', nf.format(T.sales), s4('sales', nf.format)],
     ['ביטולים', nf.format(T.cancel), s4('cancel', nf.format)],
@@ -343,102 +583,114 @@ function render(D){
     ['יחס מכירה לליד', pct(T.closeRate), s4('closeRate', pct)],
     ['שווי עסקה ממוצע', ils(T.aov), s4('aov', ils)],
     ['עלות למכירה', ils(T.cps), split(M.cps, G.cps, ils)],
-    ['ROAS', T.roas.toFixed(2) + 'x', `<div class="s">בלי מע"מ: ${T.roasExVat.toFixed(2)}x</div>`],
-    ['ROAS · Meta + Google בלבד', T.paidRoas.toFixed(2) + 'x', split(M.roas, G.roas, v => v.toFixed(2) + 'x')],
+    ['ROAS', xf(T.roas), `<div class="s">בלי מע"מ: ${xf(T.roasExVat)}</div>`],
+    ['ROAS · Meta + Google בלבד', xf(T.paidRoas), split(M.roas, G.roas, xf)],
   ];
   $('#kpis').innerHTML = kp.map(([k, v, s], i) => `<div class="kpi reveal${i===10?' accent':''}"><div class="k">${k}</div><div class="v num">${v}</div>${s}</div>`).join('');
 
   $('#t-ch').innerHTML = '<thead><tr><th>ערוץ</th><th>לידים</th><th>עסקאות</th><th>מכירות</th><th>שווי מכירות</th><th>יחס מכירה לליד</th><th>עסקה ממוצעת</th></tr></thead><tbody>' +
-    D.channels.map(c => `<tr><td>${esc(c.name)}</td><td class="num">${nf.format(c.leads)}</td><td class="num">${nf.format(c.deals)}</td><td class="num">${nf.format(c.sales)}</td><td class="num">${ils(c.revenue)}</td><td class="num">${pct(c.closeRate)}</td><td class="num">${ils(c.aov)}</td></tr>`).join('') +
+    V.channels.map(c => `<tr><td>${esc(c.name)}</td><td class="num">${nf.format(c.leads)}</td><td class="num">${nf.format(c.deals)}</td><td class="num">${nf.format(c.sales)}</td><td class="num">${ils(c.revenue)}</td><td class="num">${pct(c.closeRate)}</td><td class="num">${ils(c.aov)}</td></tr>`).join('') +
     `<tr style="font-weight:600"><td>סה"כ דיגיטל</td><td class="num">${nf.format(T.leads)}</td><td class="num">${nf.format(T.deals)}</td><td class="num">${nf.format(T.sales)}</td><td class="num">${ils(T.revenue)}</td><td class="num">${pct(T.closeRate)}</td><td class="num">${ils(T.aov)}</td></tr></tbody>`;
 
-  // insights
+  // insights are written for the default period
   const icon = {good:'↗', warn:'!', info:'i'};
   $('#ins').innerHTML = D.insights.map(x => `<div class="insight ${x.tone} reveal"><div class="ic">${icon[x.tone]}</div><div><h4>${esc(x.title)}</h4><p>${esc(x.body)}</p></div></div>`).join('');
+  $('#ins-note').hidden = isDefault;
+  $('#ins-note').innerHTML = `<span>i</span><div>התובנות נכתבו לתקופה <b>${esc(D.period.label)}</b> ומתעדכנות כל בוקר. שאר המספרים בדוח מוצגים לפי הטווח שבחרת (${esc(V.label)}).</div>`;
 
   // funnel
-  const F = D.funnel, maxF = Math.log10(F[0].v);
+  const Fn = V.funnel, maxF = Math.log10(Math.max(Fn[0].v, 10));
   const shades = ['var(--seq1)','var(--seq2)','var(--seq3)','var(--seq4)','var(--seq5)','var(--crit)'];
-  $('#fun').innerHTML = F.map((f, i) => {
+  $('#fun').innerHTML = Fn.map((f, i) => {
     const w = Math.max(4, Math.log10(Math.max(f.v,1)) / maxF * 100);
-    const conv = i === 0 ? '' : (i === 5 ? `${pct(f.v / F[4].v)} מהמכירות` : `${pct(f.v / F[i-1].v)} מהשלב הקודם`);
-    return `<div class="frow"><div class="fk">${f.k}</div><div class="bar"><span style="width:0;background:${shades[i]}" data-w="${w}"></span></div><div class="fv num">${nf.format(f.v)}<small>${conv}</small></div></div>`;
+    const conv = i === 0 ? '' : (i === 5 ? `${pct(dv(f.v, Fn[4].v))} מהמכירות` : `${pct(dv(f.v, Fn[i-1].v))} מהשלב הקודם`);
+    return `<div class="frow"><div class="fk">${f.k}</div><div class="bar"><span style="width:${first ? 0 : w}%;background:${shades[i]}" data-w="${w}"></span></div><div class="fv num">${nf.format(f.v)}<small>${conv}</small></div></div>`;
   }).join('');
-  $('#fun').insertAdjacentHTML('afterend', '<div class="note">סקאלה לוגריתמית, כדי שכל השלבים יהיו קריאים.</div>');
 
   // revenue by source
-  const RS = D.revenueBySource.slice(0, 8), maxR = RS[0].v;
+  const RS = V.revenueBySource.slice(0, 8), maxR = RS.length ? RS[0].v : 1;
   const srcColor = k => k === 'Meta' ? 'var(--meta)' : k === 'Google' ? 'var(--google)' : 'var(--other)';
-  $('#bysrc').innerHTML = RS.map(r => `<div class="hb-row" data-tip="${esc(r.k)}|${ils(r.v)}"><div class="t">${esc(r.k)}</div><div class="tr"><span style="width:${r.v/maxR*100}%;background:${srcColor(r.k)}"></span></div><div class="n num">${kfmt(r.v)}</div></div>`).join('');
-  $('#bysrc-note').textContent = `Meta ו-Google יחד: ${pct(T.paidShareOfRevenue)} משווי המכירות של BCureLaser בתקופה (${ils(T.companyRevenue)}, ${nf.format(T.companySales)} מכירות).`;
+  $('#bysrc').innerHTML = RS.length ? RS.map(r => `<div class="hb-row" data-tip="${esc(r.k)}|${ils(r.v)}"><div class="t">${esc(r.k)}</div><div class="tr"><span style="width:${r.v/maxR*100}%;background:${srcColor(r.k)}"></span></div><div class="n num">${kfmt(r.v)}</div></div>`).join('')
+    : '<div class="empty">אין מכירות בטווח הזה.</div>';
+  $('#bysrc-note').textContent = `Meta ו-Google יחד: ${pct(T.paidShareOfRevenue)} משווי המכירות של BCureLaser בטווח (${ils(T.companyRevenue)}, ${nf.format(T.companySales)} מכירות).`;
 
   // platforms
-  $('#plats').innerHTML = [['Meta', M, 'var(--meta)'], ['Google', G, 'var(--google)']].map(([nm, P, c]) => {
-    const st = P.leadStatus, tot = Object.values(st).reduce((a,b)=>a+b,0);
+  $('#plats').innerHTML = [['Meta', M, 'var(--meta)'], ['Google', G, 'var(--google)']].map(([nm, Pl, c]) => {
+    const st = Pl.leadStatus, tot = Object.values(st).reduce((a,b)=>a+b,0);
     const pal = ['var(--seq4)','var(--seq2)','var(--other)','var(--crit)','var(--seq1)','#8a5cf6','#00b894','#f2a600'];
     const keys = Object.keys(st);
     return `<div class="card plat reveal">
       <div class="plat-h"><span class="sw" style="background:${c}"></span><h3>${nm}</h3>
-        <div class="roas"><b class="num">${P.roas.toFixed(2)}x</b><small>ROAS</small></div></div>
+        <div class="roas"><b class="num">${xf(Pl.roas)}</b><small>ROAS</small></div></div>
       <dl>
-        <div><dt>תקציב</dt><dd class="num">${ils(P.spend)}</dd></div>
-        <div><dt>לידים ב-CRM</dt><dd class="num">${nf.format(P.crmLeads)}</dd></div>
-        <div><dt>עלות לליד</dt><dd class="num">${ils(P.cpl)}</dd></div>
-        <div><dt>חשיפות</dt><dd class="num">${nf.format(P.impr)}</dd></div>
-        <div><dt>קליקים · CTR</dt><dd class="num">${nf.format(P.clicks)} · ${pct(P.ctr)}</dd></div>
-        <div><dt>עלות לקליק</dt><dd class="num">${ils(P.cpc)}</dd></div>
-        <div><dt>מכירות</dt><dd class="num">${nf.format(P.sales)} <span style="font-size:13px;color:var(--ink-3)">(${P.units} יח')</span></dd></div>
-        <div><dt>שווי מכירות</dt><dd class="num">${ils(P.revenue)}</dd></div>
-        <div><dt>עלות למכירה</dt><dd class="num">${ils(P.cps)}</dd></div>
+        <div><dt>תקציב</dt><dd class="num">${ils(Pl.spend)}</dd></div>
+        <div><dt>לידים ב-CRM</dt><dd class="num">${nf.format(Pl.crmLeads)}</dd></div>
+        <div><dt>עלות לליד</dt><dd class="num">${ils(Pl.cpl)}</dd></div>
+        <div><dt>חשיפות</dt><dd class="num">${nf.format(Pl.impr)}</dd></div>
+        <div><dt>קליקים · CTR</dt><dd class="num">${nf.format(Pl.clicks)} · ${pct(Pl.ctr)}</dd></div>
+        <div><dt>עלות לקליק</dt><dd class="num">${ils(Pl.cpc)}</dd></div>
+        <div><dt>מכירות</dt><dd class="num">${nf.format(Pl.sales)} <span style="font-size:13px;color:var(--ink-3)">(${Pl.units} יח')</span></dd></div>
+        <div><dt>שווי מכירות</dt><dd class="num">${ils(Pl.revenue)}</dd></div>
+        <div><dt>עלות למכירה</dt><dd class="num">${ils(Pl.cps)}</dd></div>
       </dl>
       <div style="padding:16px 24px 0;font-size:13px;color:var(--ink-2)">סטטוס הלידים ב-Zoho</div>
-      <div class="stack">${keys.map((k,i)=>`<span title="${esc(k)}: ${st[k]}" style="flex:${st[k]};background:${pal[i%pal.length]}"></span>`).join('')}</div>
-      <div class="legend">${keys.map((k,i)=>`<span><i style="background:${pal[i%pal.length]}"></i>${esc(k)} <b class="num">${st[k]}</b> · ${pct(st[k]/tot)}</span>`).join('')}</div>
+      ${tot ? `<div class="stack">${keys.map((k,i)=>`<span title="${esc(k)}: ${st[k]}" style="flex:${st[k]};background:${pal[i%pal.length]}"></span>`).join('')}</div>
+      <div class="legend">${keys.map((k,i)=>`<span><i style="background:${pal[i%pal.length]}"></i>${esc(k)} <b class="num">${st[k]}</b> · ${pct(st[k]/tot)}</span>`).join('')}</div>`
+      : '<div class="legend" style="padding-top:8px">אין לידים בטווח הזה.</div>'}
     </div>`;
   }).join('');
 
-  // trend charts
-  lineChart('#c-spend', D.daily.meta.map(r => r.d), [
-    {name:'Meta', color:'var(--meta)', vals:D.daily.meta.map(r => r.spend)},
-    {name:'Google', color:'var(--google)', vals:D.daily.google.map(r => r.spend)}], ils);
-  lineChart('#c-conv', D.daily.meta.map(r => r.d), [
-    {name:'Meta · לידים', color:'var(--meta)', vals:D.daily.meta.map(r => r.conv)},
-    {name:'Google · המרות', color:'var(--google)', vals:D.daily.google.map(r => r.conv)}], v => n1.format(v));
+  // trend
+  const Tr = V.trend;
+  $('#trend-h').textContent = `מגמות · ${nf.format(Tr.labels.length)} ימים`;
+  $('#trend-p').textContent = Tr.band ? 'הוצאה יומית והמרות לפי הפלטפורמה. הטווח שבחרת מסומן ברקע, עם 30 הימים שלפניו להשוואה.' : 'הוצאה יומית והמרות לפי הפלטפורמה.';
+  document.querySelectorAll('.band-lg').forEach(e => e.hidden = !Tr.band);
+  lineChart('#c-spend', Tr.labels, [
+    {name:'Meta', color:'var(--meta)', vals:Tr.metaSpend},
+    {name:'Google', color:'var(--google)', vals:Tr.googleSpend}], ils, Tr.band);
+  lineChart('#c-conv', Tr.labels, [
+    {name:'Meta · לידים', color:'var(--meta)', vals:Tr.metaConv},
+    {name:'Google · המרות', color:'var(--google)', vals:Tr.googleConv}], v => n1.format(v), Tr.band);
 
   // creatives
-  $('#cr').innerHTML = D.ads.map((a, i) => {
-    const ok = a.results > 0;
+  const shown = state.showAllAds ? V.ads : V.ads.slice(0, 10);
+  $('#cr-p').textContent = `${nf.format(V.ads.length)} מודעות רצו בטווח. הדירוג לפי עלות לתוצאה, מהזולה ליקרה. מודעות עם פחות מ-3 תוצאות מופיעות אחריהן.`;
+  $('#cr').innerHTML = shown.length ? shown.map((a, i) => {
+    const has = a.results > 0, lead = i < 3 && a.results >= 3;
     return `<article class="cr reveal">
-      <div class="img"><img loading="lazy" src="${a.img}" alt="${esc(a.name)}"><span class="rank${i<3?' top':''}">#${i+1}</span></div>
-      <div class="body"><div class="nm">${esc(a.name)}</div><div class="cp">${esc(a.campaign)}${!ok ? ' · <span class="pill warn">0 תוצאות</span>' : (i<3?' · <span class="pill good">מוביל</span>':'')}</div>
-        <div class="stats"><div><b class="num">${ok?nf.format(a.results):'0'}</b>תוצאות</div><div><b class="num">${a.cpr?ils(a.cpr):'—'}</b>לתוצאה</div><div><b class="num">${kfmt(a.spend)}</b>הוצאה</div></div>
+      <div class="img"><img loading="lazy" src="${a.img}" alt="${esc(a.name)}"><span class="rank${lead?' top':''}">#${i+1}</span></div>
+      <div class="body"><div class="nm">${esc(a.name)}</div><div class="cp">${esc(a.campaign)}${!has ? ' · <span class="pill warn">0 תוצאות</span>' : (lead?' · <span class="pill good">מוביל</span>':'')}</div>
+        <div class="stats"><div><b class="num">${has?nf.format(a.results):'0'}</b>תוצאות</div><div><b class="num">${a.cpr?ils(a.cpr):'—'}</b>לתוצאה</div><div><b class="num">${kfmt(a.spend)}</b>הוצאה</div></div>
       </div></article>`;
-  }).join('');
+  }).join('') : '<div class="empty">לא רצו מודעות בטווח הזה.</div>';
+  $('#cr-more').hidden = V.ads.length <= 10;
+  $('#cr-more').textContent = state.showAllAds ? 'הצג רק את 10 המובילות' : `הצג את כל ${V.ads.length} המודעות`;
 
   // tables
-  const mx = Math.max(...D.metaCampaigns.map(c=>c.spend));
+  const mx = Math.max(1, ...V.metaCampaigns.map(c=>c.spend));
   $('#t-meta').innerHTML = `<thead><tr><th>קמפיין</th><th class="n">הוצאה</th><th class="n">חשיפות</th><th class="n">קליקים</th><th class="n">CTR</th><th class="n">CPM</th><th class="n">תוצאות</th><th class="n">עלות לתוצאה</th></tr></thead><tbody>` +
-    D.metaCampaigns.map(c => `<tr><td class="cn">${esc(c.name)}${c.new?' <span class="pill good">חדש</span>':''}<small>${esc(c.full)}</small></td>
+    (V.metaCampaigns.map(c => `<tr><td class="cn">${esc(c.name)}${c.new?' <span class="pill good">חדש</span>':''}<small>${esc(c.full)}</small></td>
       <td class="n">${ils(c.spend)}<span class="mini" style="width:${c.spend/mx*60}px"></span></td><td class="n">${c.impr?nf.format(c.impr):'—'}</td><td class="n">${c.clicks?nf.format(c.clicks):'—'}</td>
-      <td class="n">${c.impr?pct(c.clicks/c.impr):'—'}</td><td class="n">${c.impr?ils(c.spend/c.impr*1000):'—'}</td>
-      <td class="n">${c.results}</td><td class="n">${c.results?ils(c.spend/c.results):'<span class="pill warn">ללא המרות</span>'}</td></tr>`).join('') + '</tbody>';
+      <td class="n">${pct(dv(c.clicks, c.impr))}</td><td class="n">${c.impr?ils(c.spend/c.impr*1000):'—'}</td>
+      <td class="n">${nf.format(c.results)}</td><td class="n">${c.results?ils(c.spend/c.results):'<span class="pill warn">ללא המרות</span>'}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">אין הוצאה בטווח הזה.</td></tr>') + '</tbody>';
   $('#t-google').innerHTML = `<thead><tr><th>קמפיין</th><th class="n">הוצאה</th><th class="n">קליקים</th><th class="n">CTR</th><th class="n">המרות</th><th class="n">עלות להמרה</th><th class="n">נתח חשיפות</th></tr></thead><tbody>` +
-    D.googleCampaigns.map(c => `<tr><td class="cn">${esc(c.name)}<small>${esc(c.full)}</small></td><td class="n">${ils(c.spend)}</td><td class="n">${nf.format(c.clicks)}</td>
-      <td class="n">${pct(c.clicks/c.impr)}</td><td class="n">${n1.format(c.results)}</td><td class="n">${ils(c.spend/c.results)}</td><td class="n">${pct(c.is)}</td></tr>`).join('') + '</tbody>';
+    (V.googleCampaigns.map(c => `<tr><td class="cn">${esc(c.name)}<small>${esc(c.full)}</small></td><td class="n">${ils(c.spend)}</td><td class="n">${nf.format(c.clicks)}</td>
+      <td class="n">${pct(dv(c.clicks, c.impr))}</td><td class="n">${n1.format(c.results)}</td><td class="n">${ils(dv(c.spend, c.results))}</td><td class="n">${pct(c.is)}</td></tr>`).join('') || '<tr><td colspan="7" class="empty">אין הוצאה בטווח הזה.</td></tr>') + '</tbody>';
   $('#t-kw').innerHTML = `<thead><tr><th>מילת מפתח</th><th class="n">הוצאה</th><th class="n">קליקים</th><th class="n">המרות</th><th class="n">עלות להמרה</th></tr></thead><tbody>` +
-    D.keywords.map(k => `<tr><td class="cn">${esc(k.k)}</td><td class="n">${ils(k.spend)}</td><td class="n">${nf.format(k.clicks)}</td><td class="n">${n1.format(k.conv)}</td>
-      <td class="n">${k.cpa?ils(k.cpa):'<span class="pill warn">0</span>'}</td></tr>`).join('') + '</tbody>';
+    (V.keywords.map(k => `<tr><td class="cn">${esc(k.k)}</td><td class="n">${ils(k.spend)}</td><td class="n">${nf.format(k.clicks)}</td><td class="n">${n1.format(k.conv)}</td>
+      <td class="n">${k.cpa?ils(k.cpa):'<span class="pill warn">0</span>'}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">אין נתונים בטווח הזה.</td></tr>') + '</tbody>';
 
-  // objections
+  // objections (fixed 90-day sample) + pain (by range)
   const O = D.objections90, objTot = O.reasons.reduce((a,r)=>a+r.v,0);
   $('#obj-hint').textContent = `שדה "סיבת לא מעוניין" · ${objTot} התנגדויות מתועדות`;
   stackRows('#obj', O.reasons); stackRows('#nocon', O.noContact);
-  simpleRows('#pain', D.leadQuality.pain, 'var(--meta)');
+  $('#pain-hint').textContent = `לפי טופס הלידים · ${V.label}`;
+  if (V.pain.length) simpleRows('#pain', V.pain, 'var(--meta)'); else $('#pain').innerHTML = '<div class="empty">לא נאספו תשובות בטווח הזה.</div>';
   simpleRows('#dev', O.devicesOffered, 'var(--seq3)');
   $('#hyg').innerHTML = `<span style="font-size:18px">⚠︎</span><div><b>פער תיעוד:</b> ב-${O.notInterestedNoReason} לידים בסטטוס "לא מעוניין" שדה הסיבה ריק. כשהנציגים ימלאו את השדה, נוכל לכוון את הקריאייטיב בדיוק לכל התנגדות.</div>`;
 
-  wireTips();
-  revealOnScroll();
+  if (first){ revealOnScroll(); first = false; }
+  else document.querySelectorAll('.reveal').forEach(e => { e.classList.add('in'); e.querySelectorAll('[data-w]').forEach(b => b.style.width = b.dataset.w + '%'); });
 }
 
 function split4(vals, f){
@@ -461,33 +713,35 @@ function simpleRows(sel, rows, color){
     <div class="tr" style="width:${r.v/mx*100}%"><span style="flex:1;background:${color}"></span></div><div class="n num">${pct(r.v/tot)}</div></div>`).join('');
 }
 
-function lineChart(sel, labels, series, fmt){
-  const el = $(sel), W = 560, H = 220, P = {t:10, r:8, b:24, l:44};
-  const all = series.flatMap(s => s.vals), max = niceMax(Math.max(...all));
-  const x = i => P.l + i * (W - P.l - P.r) / (labels.length - 1);   // svg is LTR: time flows left→right
-  const y = v => P.t + (1 - v / max) * (H - P.t - P.b);
-  const ticks = [0, max/2, max];
+const dd = s => s.slice(8) + '.' + s.slice(5,7);
+function lineChart(sel, labels, series, fmt, band){
+  const el = $(sel), W = 560, H = 220, Pd = {t:14, r:8, b:24, l:44}, n = labels.length;
+  const all = series.flatMap(s => s.vals), max = niceMax(Math.max(1, ...all));
+  const x = i => n === 1 ? (Pd.l + W - Pd.r) / 2 : Pd.l + i * (W - Pd.l - Pd.r) / (n - 1);   // svg is LTR: time flows left→right
+  const y = v => Pd.t + (1 - v / max) * (H - Pd.t - Pd.b);
+  const step = n > 1 ? (W - Pd.l - Pd.r) / (n - 1) : 0;
   let s = `<svg viewBox="0 0 ${W} ${H}" direction="ltr" style="direction:ltr">`;
-  ticks.forEach(t => { s += `<line x1="${P.l}" x2="${W-P.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--${t===0?'base':'grid'})" stroke-width="1"/>
-    <text x="${P.l-8}" y="${y(t)+4}" text-anchor="end">${t>=1000?n1.format(t/1000)+'K':nf.format(t)}</text>`; });
-  labels.forEach((l, i) => { if (i % 6 === 0 || i === labels.length-1) s += `<text x="${x(i)}" y="${H-6}" text-anchor="middle">${l.split('-').reverse().join('.')}</text>`; });
-  const decI = labels.indexOf('12-01');
-  if (decI > 0) s += `<line x1="${x(decI)}" x2="${x(decI)}" y1="${P.t}" y2="${H-P.b}" stroke="var(--base)" stroke-dasharray="3 3"/><text x="${x(decI)+5}" y="${P.t+10}">דצמבר</text>`;
+  if (band) s += `<rect x="${x(band[0]) - step/2}" y="${Pd.t - 6}" width="${x(band[1]) - x(band[0]) + step}" height="${H - Pd.b - Pd.t + 6}" fill="var(--band)" rx="4"/>`;
+  [0, max/2, max].forEach(t => { s += `<line x1="${Pd.l}" x2="${W-Pd.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--${t===0?'base':'grid'})" stroke-width="1"/>
+    <text x="${Pd.l-8}" y="${y(t)+4}" text-anchor="end">${t>=1000?n1.format(t/1000)+'K':nf.format(t)}</text>`; });
+  const every = Math.max(1, Math.ceil(n / 7));
+  labels.forEach((l, i) => { if (i % every === 0 || i === n-1) s += `<text x="${x(i)}" y="${H-6}" text-anchor="middle">${dd(l)}</text>`; });
+  labels.forEach((l, i) => { if (i > 0 && l.endsWith('-01')) s += `<line x1="${x(i)}" x2="${x(i)}" y1="${Pd.t}" y2="${H-Pd.b}" stroke="var(--base)" stroke-dasharray="3 3"/><text x="${x(i)+5}" y="${Pd.t+4}">${mOnly.format(P(l))}</text>`; });
   series.forEach(se => {
     const d = se.vals.map((v,i) => (i?'L':'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
     s += `<path d="${d}" fill="none" stroke="${se.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
   });
-  s += `<line class="xh" x1="0" x2="0" y1="${P.t}" y2="${H-P.b}" stroke="var(--ink-3)" stroke-width="1" opacity="0"/>`;
+  s += `<line class="xh" x1="0" x2="0" y1="${Pd.t}" y2="${H-Pd.b}" stroke="var(--ink-3)" stroke-width="1" opacity="0"/>`;
   series.forEach((se, k) => s += `<circle class="pt pt${k}" r="4.5" fill="${se.color}" stroke="var(--surface)" stroke-width="2" opacity="0"/>`);
-  s += `<rect x="${P.l}" y="0" width="${W-P.l-P.r}" height="${H}" fill="transparent" class="hit"/></svg><div class="tip"></div>`;
+  s += `<rect x="${Pd.l}" y="0" width="${W-Pd.l-Pd.r}" height="${H}" fill="transparent" class="hit"/></svg><div class="tip"></div>`;
   el.innerHTML = s;
   const svg = el.querySelector('svg'), tip = el.querySelector('.tip'), xh = svg.querySelector('.xh');
   const move = ev => {
     const r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) / r.width * W;
-    const i = Math.max(0, Math.min(labels.length-1, Math.round((sx - P.l) / ((W - P.l - P.r) / (labels.length-1)))));
+    const i = n === 1 ? 0 : Math.max(0, Math.min(n-1, Math.round((sx - Pd.l) / step)));
     xh.setAttribute('x1', x(i)); xh.setAttribute('x2', x(i)); xh.setAttribute('opacity', .35);
     series.forEach((se,k) => { const c = svg.querySelector('.pt'+k); c.setAttribute('cx', x(i)); c.setAttribute('cy', y(se.vals[i])); c.setAttribute('opacity', 1); });
-    tip.innerHTML = `<b>${labels[i].split('-').reverse().join('.')}</b>` + series.map(se => `<div class="r"><span><i style="background:${se.color}"></i>${se.name}</span><span>${fmt(se.vals[i])}</span></div>`).join('');
+    tip.innerHTML = `<b>${dd(labels[i])}</b>` + series.map(se => `<div class="r"><span><i style="background:${se.color}"></i>${se.name}</span><span>${fmt(se.vals[i])}</span></div>`).join('');
     const px = x(i) / W * r.width;
     tip.style.opacity = 1; tip.style.top = '10px';
     tip.style.left = (px > r.width/2 ? px - tip.offsetWidth - 14 : px + 14) + 'px';
@@ -499,10 +753,11 @@ function niceMax(v){ const p = Math.pow(10, Math.floor(Math.log10(v))); return M
 
 function wireTips(){
   const tip = document.createElement('div'); tip.className = 'tip'; tip.style.position = 'fixed'; document.body.appendChild(tip);
-  document.querySelectorAll('[data-tip]').forEach(r => {
-    r.addEventListener('pointermove', e => { const [a,b] = r.dataset.tip.split('|'); tip.innerHTML = `<b>${a}</b><div class="r"><span>${b}</span></div>`;
-      tip.style.opacity = 1; tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 12) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; });
-    r.addEventListener('pointerleave', () => tip.style.opacity = 0);
+  document.addEventListener('pointermove', e => {
+    const r = e.target.closest && e.target.closest('[data-tip]');
+    if (!r){ tip.style.opacity = 0; return; }
+    const [a,b] = r.dataset.tip.split('|'); tip.innerHTML = `<b>${a}</b><div class="r"><span>${b}</span></div>`;
+    tip.style.opacity = 1; tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 12) + 'px'; tip.style.top = (e.clientY + 14) + 'px';
   });
 }
 function revealOnScroll(){
@@ -510,6 +765,7 @@ function revealOnScroll(){
     e.target.querySelectorAll('[data-w]').forEach(b => b.style.width = b.dataset.w + '%'); io.unobserve(e.target);} }), {threshold:.12});
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
   document.querySelectorAll('#funnel .card').forEach(el => io.observe(el));
+  window.addEventListener('beforeprint', () => document.querySelectorAll('.reveal').forEach(e => { e.classList.add('in'); e.querySelectorAll('[data-w]').forEach(b => b.style.width = b.dataset.w + '%'); }));
 }
 </script>
 </body>
