@@ -561,7 +561,9 @@ function render(V){
   $('#period').textContent = 'דוח ביצועים · ' + V.label;
   $('#ph-period').textContent = V.label;
   $('#range-chip').textContent = V.label;
-  $('#range-note').textContent = `${nf.format(V.days)} ${V.days === 1 ? 'יום' : 'ימים'} · נתונים זמינים מ-${rangeLabel(S.days[0], S.days[0])}`;
+  const lastDay = S.days[S.days.length - 1], stale = lastDay < addD(todayIL(), -1);
+  $('#range-note').textContent = `${nf.format(V.days)} ${V.days === 1 ? 'יום' : 'ימים'} · נתונים זמינים מ-${rangeLabel(S.days[0], S.days[0])} עד ${rangeLabel(lastDay, lastDay)}`
+    + (stale ? ' · הנתונים של אתמול עוד לא עודכנו, מוצג היום האחרון שיש לו נתונים מלאים' : '');
   $('#h-roas').textContent = ok(T.roas) ? '₪' + T.roas.toFixed(2) : '—';
   $('#h-sub').textContent = `${nf.format(T.sales)} מכירות מ-${nf.format(T.leads)} לידים דיגיטליים: Meta, Google, אתר ודפי נחיתה, וואטסאפ. ${D.client.name}, ${D.client.legal}.`;
   $('#r-roas-vat').textContent = `${xf(T.roasExVat)} בלי מע"מ · ${xf(T.paidRoas)} מ-Meta ו-Google בלבד`;
