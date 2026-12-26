@@ -268,6 +268,8 @@ footer .sig span{background:linear-gradient(90deg,var(--meta),#8a5cf6,var(--goog
   .cr-grid{grid-template-columns:repeat(5,1fr);gap:8px}
   .cr{border-radius:12px} .cr .nm{font-size:11px} .cr .stats b{font-size:11px}
   .tbl{font-size:11px} .tbl td{padding:7px 6px} .tbl th{padding:6px}
+  .tbl-wrap{overflow:visible} #t-meta,#t-utm{font-size:9.5px} #t-meta td,#t-meta th,#t-utm td,#t-utm th{padding:6px 4px} #t-meta th,#t-utm th{font-size:9px;white-space:normal} #t-meta .cn,#t-utm .cn,#t-meta .cn small,#t-utm .cn small{white-space:normal;overflow-wrap:anywhere} #t-meta .mini{display:none} #t-meta .pill,#t-utm .pill{font-size:8.5px;padding:1px 5px}
+  .g2:has(#t-google){grid-template-columns:1fr}
   .plat dd{font-size:14px} .plat dl div{padding:8px 14px}
   .frow .bar span{transition:none}
   #platforms,#creatives,#objections{break-before:page;page-break-before:always}
@@ -366,6 +368,7 @@ footer .sig span{background:linear-gradient(90deg,var(--meta),#8a5cf6,var(--goog
   <section class="block" id="campaigns">
     <div class="sec-h reveal"><h2>קמפיינים</h2><p>פירוט ביצועים לפי קמפיין בטווח שנבחר.</p></div>
     <div class="card reveal"><h3>Meta</h3><div class="tbl-wrap"><table class="tbl" id="t-meta"></table></div></div>
+    <div class="card reveal" style="margin-top:16px"><h3>לידים ומכירות לפי קמפיין</h3><div class="hint">מה כל קמפיין הביא בפועל, לפי Zoho</div><div class="tbl-wrap"><table class="tbl" id="t-utm"></table></div><div class="note" id="utm-note"></div></div>
     <div class="grid g2" style="margin-top:16px">
       <div class="card reveal"><h3>Google</h3><div class="tbl-wrap"><table class="tbl" id="t-google"></table></div></div>
       <div class="card reveal"><h3>מילות מפתח מובילות</h3><div class="tbl-wrap"><table class="tbl" id="t-kw"></table></div></div>
@@ -479,13 +482,20 @@ function wireControls(){
 /* ---------- aggregate the daily series for a date range ---------- */
 function compute(from, to){
   const a = S.days.indexOf(from), b = S.days.indexOf(to), inR = i => i >= a && i <= b, L = S.labels;
-  const mc = S.metaCamps.map(c => ({...c, spend:0, impr:0, clicks:0, results:0}));
+  const Z0 = {msgs:0, zl:0, zd:0, zs:0, zr:0}, mc = S.metaCamps.map(c => ({...c, ...Z0, spend:0, impr:0, clicks:0, results:0}));
   S.metaCampRows.forEach(([d,ci,sp,im,cl,rs]) => { if (inR(d)){ const c = mc[ci]; c.spend += sp; c.impr += im; c.clicks += cl; c.results += rs; } });
-  const gcs = S.googleCamps.map(c => ({...c, spend:0, impr:0, clicks:0, results:0, isW:0, isI:0}));
+  const gcs = S.googleCamps.map(c => ({...c, ...Z0, spend:0, impr:0, clicks:0, results:0, isW:0, isI:0}));
   S.googleRows.forEach(([d,ci,sp,im,cl,cv,is]) => { if (inR(d)){ const c = gcs[ci]; c.spend += sp; c.impr += im; c.clicks += cl; c.results += cv; if (is != null){ c.isW += is*im; c.isI += im; } } });
   gcs.forEach(c => c.is = dv(c.isW, c.isI));
-  const ads = S.metaAds.map(x => ({...x, spend:0, impr:0, clicks:0, results:0}));
+  // WhatsApp conversations (Meta) and Zoho leads/deals/sales per campaign, matched by campaign id / UTM; ci -1 = no campaign saved in Zoho
+  (S.metaMsgRows || []).forEach(([d,ci,n]) => { if (inR(d) && mc[ci]) mc[ci].msgs += n; });
+  const unk = {fb:{...Z0, spend:0}, gg:{...Z0, spend:0}};
+  (S.crmUtm || []).forEach(([d,sub,ci,l,n,s,r]) => { if (inR(d)){ const c = ci < 0 ? unk[sub] : (sub === 'fb' ? mc : gcs)[ci]; c.zl += l; c.zd += n; c.zs += s; c.zr += r; } });
+  const utm = [['Meta', mc, unk.fb], ['Google', gcs, unk.gg]].map(([nm, cs, u]) => ({nm, unknown:u,
+    rows:cs.filter(c => c.spend > 0 || c.zl || c.zd).sort((x, y) => y.zr - x.zr || y.zl - x.zl || y.spend - x.spend)}));
+  const ads = S.metaAds.map(x => ({...x, msgs:0, spend:0, impr:0, clicks:0, results:0}));
   S.metaAdRows.forEach(([d,ai,sp,im,cl,lc,rs]) => { if (inR(d)){ const x = ads[ai]; x.spend += sp; x.impr += im; x.clicks += cl; x.results += rs; } });
+  (S.metaAdMsgRows || []).forEach(([d,ai,n]) => { if (inR(d) && ads[ai]) ads[ai].msgs += n; });
   const kws = S.keywords.map(k => ({k, spend:0, clicks:0, conv:0}));
   S.kwRows.forEach(([d,ki,sp,cl,cv]) => { if (inR(d)){ const k = kws[ki]; k.spend += sp; k.clicks += cl; k.conv += cv; } });
 
@@ -548,7 +558,7 @@ function compute(from, to){
     revenueBySource:Object.entries(bySrc).sort((x, y) => y[1] - x[1]).map(([k, v]) => ({k, v})),
     funnel:[{k:'חשיפות', v:totals.impr}, {k:'קליקים', v:totals.clicks}, {k:'לידים ב-CRM', v:dig.leads},
       {k:'הזדמנויות', v:dig.deals}, {k:'מכירות', v:dig.sales}, {k:'ביטולים', v:dig.cancel}],
-    metaCampaigns:mc.filter(c => c.spend > 0).sort((x, y) => y.spend - x.spend),
+    utm, metaCampaigns:mc.filter(c => c.spend > 0).sort((x, y) => y.spend - x.spend),
     googleCampaigns:gcs.filter(c => c.spend > 0).sort((x, y) => y.spend - x.spend),
     ads:adList, keywords:kws.filter(k => k.spend > 0).sort((x, y) => y.spend - x.spend).slice(0, 8).map(k => ({...k, cpa:k.conv ? k.spend / k.conv : null})),
     pain:Object.entries(pains).sort((x, y) => y[1] - x[1]).map(([k, v]) => ({k, v})), trend};
@@ -597,8 +607,8 @@ function render(V){
   // insights are written for the default period
   const icon = {good:'↗', warn:'!', info:'i'};
   $('#ins').innerHTML = D.insights.map(x => `<div class="insight ${x.tone} reveal"><div class="ic">${icon[x.tone]}</div><div><h4>${esc(x.title)}</h4><p>${esc(x.body)}</p></div></div>`).join('');
-  $('#ins-note').hidden = isDefault;
-  $('#ins-note').innerHTML = `<span>i</span><div>התובנות נכתבו לתקופה <b>${esc(D.period.label)}</b> ומתעדכנות כל בוקר. שאר המספרים בדוח מוצגים לפי הטווח שבחרת (${esc(V.label)}).</div>`;
+  $('#ins-note').hidden = false;
+  $('#ins-note').innerHTML = `<span>i</span><div>התובנות וההמלצות נכתבו ב-${new Date(D.period.updated).toLocaleString('he-IL', {dateStyle:'long', timeStyle:'short'})} לתקופה <b>${esc(D.period.label)}</b>, ומתעדכנות פעם ביום.${isDefault ? '' : ` הן לא משתנות לפי הסינון. שאר המספרים בדוח מוצגים לפי הטווח שבחרת (${esc(V.label)}).`}</div>`;
 
   // funnel
   const Fn = V.funnel, maxF = Math.log10(Math.max(Fn[0].v, 10));
@@ -656,13 +666,13 @@ function render(V){
 
   // creatives
   const shown = state.showAllAds ? V.ads : V.ads.slice(0, 10);
-  $('#cr-p').textContent = `${nf.format(V.ads.length)} מודעות רצו בטווח. הדירוג לפי עלות לתוצאה, מהזולה ליקרה. מודעות עם פחות מ-3 תוצאות מופיעות אחריהן.`;
+  $('#cr-p').textContent = `${nf.format(V.ads.length)} מודעות רצו בטווח. הדירוג לפי עלות לתוצאה, מהזולה ליקרה. מודעות עם פחות מ-3 תוצאות מופיעות אחריהן. מודעות וואטסאפ נמדדות בשיחות.`;
   $('#cr').innerHTML = shown.length ? shown.map((a, i) => {
-    const has = a.results > 0, lead = i < 3 && a.results >= 3;
+    const wa = !a.results && a.msgs > 0, has = a.results > 0 || wa, lead = i < 3 && a.results >= 3, cnt = wa ? a.msgs : a.results;
     return `<article class="cr reveal">
       <div class="img"><img loading="lazy" src="${a.img}" alt="${esc(a.name)}"><span class="rank${lead?' top':''}">#${i+1}</span></div>
       <div class="body"><div class="nm">${esc(a.name)}</div><div class="cp">${esc(a.campaign)}${!has ? ' · <span class="pill warn">0 תוצאות</span>' : (lead?' · <span class="pill good">מוביל</span>':'')}</div>
-        <div class="stats"><div><b class="num">${has?nf.format(a.results):'0'}</b>תוצאות</div><div><b class="num">${a.cpr?ils(a.cpr):'—'}</b>לתוצאה</div><div><b class="num">${kfmt(a.spend)}</b>הוצאה</div></div>
+        <div class="stats"><div><b class="num">${nf.format(cnt)}</b>${wa?'שיחות':'תוצאות'}</div><div><b class="num">${cnt?ils(a.spend/cnt):'—'}</b>${wa?'לשיחה':'לתוצאה'}</div><div><b class="num">${kfmt(a.spend)}</b>הוצאה</div></div>
       </div></article>`;
   }).join('') : '<div class="empty">לא רצו מודעות בטווח הזה.</div>';
   $('#cr-more').hidden = V.ads.length <= 10;
@@ -670,11 +680,19 @@ function render(V){
 
   // tables
   const mx = Math.max(1, ...V.metaCampaigns.map(c=>c.spend));
-  $('#t-meta').innerHTML = `<thead><tr><th>קמפיין</th><th class="n">הוצאה</th><th class="n">חשיפות</th><th class="n">קליקים</th><th class="n">CTR</th><th class="n">CPM</th><th class="n">תוצאות</th><th class="n">עלות לתוצאה</th></tr></thead><tbody>` +
+  $('#t-meta').innerHTML = `<thead><tr><th>קמפיין</th><th class="n">הוצאה</th><th class="n">חשיפות</th><th class="n">קליקים</th><th class="n">CTR</th><th class="n">CPM</th><th class="n">תוצאות</th><th class="n">עלות לתוצאה</th><th class="n">שיחות וואטסאפ</th><th class="n">עלות לשיחה</th></tr></thead><tbody>` +
     (V.metaCampaigns.map(c => `<tr><td class="cn">${esc(c.name)}${c.new?' <span class="pill good">חדש</span>':''}<small>${esc(c.full)}</small></td>
       <td class="n">${ils(c.spend)}<span class="mini" style="width:${c.spend/mx*60}px"></span></td><td class="n">${c.impr?nf.format(c.impr):'—'}</td><td class="n">${c.clicks?nf.format(c.clicks):'—'}</td>
       <td class="n">${pct(dv(c.clicks, c.impr))}</td><td class="n">${c.impr?ils(c.spend/c.impr*1000):'—'}</td>
-      <td class="n">${nf.format(c.results)}</td><td class="n">${c.results?ils(c.spend/c.results):'<span class="pill warn">ללא המרות</span>'}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">אין הוצאה בטווח הזה.</td></tr>') + '</tbody>';
+      <td class="n">${nf.format(c.results)}</td><td class="n">${c.results?ils(c.spend/c.results):c.type==='שיחות'?'—':c.zl?`<span class="pill good">${c.zl === 1 ? 'ליד אחד' : nf.format(c.zl) + ' לידים'} ב-Zoho</span>`:'<span class="pill warn">ללא המרות</span>'}</td><td class="n">${c.msgs?nf.format(c.msgs):'—'}</td><td class="n">${c.type==='שיחות'&&c.msgs?ils(c.spend/c.msgs):'—'}</td></tr>`).join('') || '<tr><td colspan="10" class="empty">אין הוצאה בטווח הזה.</td></tr>') + '</tbody>';
+  const zc = c => c.msgs && !c.zl && c.type === 'שיחות' ? `<td colspan="6" class="n"><span class="pill warn">${nf.format(c.msgs)} שיחות, עוד לא נרשמות כלידים ב-Zoho</span></td>` : `<td class="n">${nf.format(c.zl)}</td><td class="n">${c.spend && c.zl ? ils(c.spend/c.zl) : '—'}</td><td class="n">${nf.format(c.zd)}</td><td class="n">${nf.format(c.zs)}</td><td class="n">${ils(c.zr)}</td><td class="n">${c.spend ? xf(c.zr/c.spend) : '—'}</td>`;
+  const utmAny = V.utm.some(g => g.rows.length || g.unknown.zl || g.unknown.zd);
+  $('#t-utm').innerHTML = `<thead><tr><th>קמפיין</th><th class="n">הוצאה</th><th class="n">לידים</th><th class="n">עלות לליד</th><th class="n">עסקאות</th><th class="n">מכירות</th><th class="n">שווי מכירות</th><th class="n">ROAS</th></tr></thead><tbody>` +
+    (utmAny ? V.utm.map(g => g.rows.map(c => `<tr><td class="cn">${g.nm} · ${esc(c.name)}<small>${esc(c.full)}</small></td><td class="n">${ils(c.spend)}</td>${zc(c)}</tr>`).join('') +
+      (g.unknown.zl || g.unknown.zd ? `<tr style="color:var(--ink-2)"><td class="cn">${g.nm} · קמפיין לא ידוע<small style="direction:rtl">נרשם ב-Zoho בלי שם קמפיין</small></td><td class="n">—</td>${zc(g.unknown)}</tr>` : '')).join('')
+      : '<tr><td colspan="8" class="empty">אין נתונים בטווח הזה.</td></tr>') + '</tbody>';
+  const uz = V.utm.reduce((t, g) => t + g.unknown.zl, 0);
+  $('#utm-note').textContent = `השיוך לפי מזהה הקמפיין וה-UTM שנשמרו ב-Zoho, ולכן הוא עובד גם כשהפיקסל לא מודד. ${T.paidLeads ? `ב-${nf.format(uz)} מתוך ${nf.format(T.paidLeads)} לידים (${pct(uz/T.paidLeads)}) לא נשמר קמפיין, לכן המספרים לכל קמפיין הם מינימום.` : ''} שיחות וואטסאפ מופיעות כאן רק אחרי שנרשמו כלידים ב-Zoho.`;
   $('#t-google').innerHTML = `<thead><tr><th>קמפיין</th><th class="n">הוצאה</th><th class="n">קליקים</th><th class="n">CTR</th><th class="n">המרות</th><th class="n">עלות להמרה</th><th class="n">נתח חשיפות</th></tr></thead><tbody>` +
     (V.googleCampaigns.map(c => `<tr><td class="cn">${esc(c.name)}<small>${esc(c.full)}</small></td><td class="n">${ils(c.spend)}</td><td class="n">${nf.format(c.clicks)}</td>
       <td class="n">${pct(dv(c.clicks, c.impr))}</td><td class="n">${n1.format(c.results)}</td><td class="n">${ils(dv(c.spend, c.results))}</td><td class="n">${pct(c.is)}</td></tr>`).join('') || '<tr><td colspan="7" class="empty">אין הוצאה בטווח הזה.</td></tr>') + '</tbody>';
