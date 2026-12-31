@@ -216,6 +216,17 @@ section.block{padding:56px 0 8px}
 .tbl .cn{font-weight:600}
 .tbl .cn small{display:block;font-weight:400;color:var(--ink-3);font-size:11px;direction:ltr;text-align:right}
 .tbl-wrap{overflow-x:auto}
+/* ads drawer */
+.tg{width:26px;height:26px;border-radius:50%;border:1px solid var(--hair);background:var(--surface-2);color:var(--ink);font-size:17px;line-height:1;display:inline-grid;place-items:center;flex:none;transition:background .2s,color .2s,transform .15s}
+.tg:hover{background:var(--info-bg);color:var(--info)} .tg:active{transform:scale(.92)} .tg:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.tg[aria-expanded="true"]{background:var(--ink);color:var(--page);border-color:transparent}
+.cnf{display:flex;align-items:center;gap:10px} .cnf .sp{width:26px;flex:none}
+#t-utm tr.has{cursor:pointer} #t-utm tr.open td{border-bottom-color:transparent}
+#t-utm tr.ad td{background:var(--surface-2);padding-block:9px;font-size:13px}
+#t-utm tr.ad .cnf{padding-inline-start:18px} #t-utm tr.ad .cn{font-weight:500}
+#t-utm tr.ad .nm{white-space:normal;min-width:150px;max-width:260px;line-height:1.3} #t-utm tr.ad .nm small{direction:rtl}
+#t-utm tr.ad img,#t-utm tr.ad .noimg{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none;background:var(--grid)}
+.card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .mini{display:inline-block;height:6px;border-radius:3px;background:var(--meta);vertical-align:middle;margin-inline-start:8px}
 
 .note{font-size:12px;color:var(--ink-3);margin-top:14px;line-height:1.6}
@@ -252,7 +263,7 @@ footer .sig span{background:linear-gradient(90deg,var(--meta),#8a5cf6,var(--goog
   :root{--shadow:none}
   html,body{background:#fff !important}
   body{font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .nav,.ranges,.more,.tip{display:none !important}
+  .nav,.ranges,.more,.tip,.tg,.cnf .sp,#ads-all{display:none !important}
   .wrap{max-width:none;padding:0}
   .reveal{opacity:1 !important;transform:none !important;transition:none !important}
   .print-head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1d1d1f;padding-bottom:8px;margin-bottom:6px;font-size:11px;color:#6e6e73}
@@ -278,6 +289,7 @@ footer .sig span{background:linear-gradient(90deg,var(--meta),#8a5cf6,var(--goog
   .cr{border-radius:12px} .cr .nm{font-size:11px} .cr .stats b{font-size:11px}
   .tbl{font-size:11px} .tbl td{padding:7px 6px} .tbl th{padding:6px}
   .tbl-wrap{overflow:visible} #t-meta,#t-utm{font-size:9.5px} #t-meta td,#t-meta th,#t-utm td,#t-utm th{padding:6px 4px} #t-meta th,#t-utm th{font-size:9px;white-space:normal} #t-meta .cn,#t-utm .cn,#t-meta .cn small,#t-utm .cn small{white-space:normal;overflow-wrap:anywhere} #t-meta .mini{display:none} #t-meta .pill,#t-utm .pill{font-size:8.5px;padding:1px 5px}
+  #t-utm tr{break-inside:avoid} #t-utm tr.ad td{font-size:9px;padding:4px} #t-utm tr.ad .cnf{padding-inline-start:8px;gap:6px} #t-utm tr.ad .nm{min-width:0;max-width:none} #t-utm tr.ad img,#t-utm tr.ad .noimg{width:26px;height:26px;border-radius:6px}
   .g2:has(#t-google){grid-template-columns:1fr}
   #ideas{break-before:page;page-break-before:always} .idea .hook{font-size:18px;padding:18px 12px} .idea .why,.idea li{font-size:11px} .idea li{padding:8px 10px} .idea .line{font-size:10.5px}
   .plat dd{font-size:14px} .plat dl div{padding:8px 14px}
@@ -378,7 +390,7 @@ footer .sig span{background:linear-gradient(90deg,var(--meta),#8a5cf6,var(--goog
   <section class="block" id="campaigns">
     <div class="sec-h reveal"><h2>קמפיינים</h2><p>פירוט ביצועים לפי קמפיין בטווח שנבחר.</p></div>
     <div class="card reveal"><h3>Meta</h3><div class="tbl-wrap"><table class="tbl" id="t-meta"></table></div></div>
-    <div class="card reveal" style="margin-top:16px"><h3>לידים ומכירות לפי קמפיין</h3><div class="hint">מה כל קמפיין הביא בפועל, לפי Zoho</div><div class="tbl-wrap"><table class="tbl" id="t-utm"></table></div><div class="note" id="utm-note"></div></div>
+    <div class="card reveal" style="margin-top:16px"><div class="card-h"><div><h3>לידים ומכירות לפי קמפיין ומודעה</h3><div class="hint">מה כל קמפיין הביא בפועל, לפי Zoho. לחיצה על + פותחת את המודעות של הקמפיין.</div></div><button class="chip" id="ads-all"></button></div><div class="tbl-wrap"><table class="tbl" id="t-utm"></table></div><div class="note" id="utm-note"></div></div>
     <div class="grid g2" style="margin-top:16px">
       <div class="card reveal"><h3>Google</h3><div class="tbl-wrap"><table class="tbl" id="t-google"></table></div></div>
       <div class="card reveal"><h3>מילות מפתח מובילות</h3><div class="tbl-wrap"><table class="tbl" id="t-kw"></table></div></div>
@@ -438,7 +450,8 @@ function rangeLabel(a, b){
 }
 const todayIL = () => new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Jerusalem'}).format(new Date());
 
-let D, S, state = {key:'mtd', from:null, to:null, showAllAds:false}, first = true;
+let D, S, state = {key:'mtd', from:null, to:null, showAllAds:false}, first = true, view = null;
+const openC = new Set();   // campaigns whose ads drawer is open (kept when the range changes)
 
 fetch('data.json?v=' + Date.now()).then(r => r.json()).then(d => {
   D = d; S = D.series;
@@ -485,6 +498,15 @@ function wireControls(){
   $('#d-apply').addEventListener('click', () => setRange('custom', $('#d-from').value, $('#d-to').value));
   $('#range-chip').addEventListener('click', () => $('#top').scrollIntoView({behavior:'smooth'}));
   $('#cr-more').addEventListener('click', () => { state.showAllAds = !state.showAllAds; render(compute(state.from, state.to)); });
+  $('#t-utm').addEventListener('click', e => {
+    const tr = e.target.closest('tr.has'); if (!tr) return;
+    const k = tr.dataset.c, kb = e.target.closest('.tg'); openC.has(k) ? openC.delete(k) : openC.add(k); renderUtm(view);
+    if (kb) [...document.querySelectorAll('#t-utm tr.has')].find(x => x.dataset.c === k)?.querySelector('.tg').focus();
+  });
+  $('#ads-all').addEventListener('click', () => {
+    const cs = view.utm[0].rows.filter(c => c.ads.length).map(c => c.full), all = cs.every(k => openC.has(k));
+    cs.forEach(k => all ? openC.delete(k) : openC.add(k)); renderUtm(view);
+  });
   $('#pdf').addEventListener('click', () => {
     const t = document.title;
     document.title = `BCureLaser - דוח ביצועים - ${rangeLabel(state.from, state.to)}`;
@@ -507,6 +529,19 @@ function compute(from, to){
   (S.metaMsgRows || []).forEach(([d,ci,n]) => { if (inR(d) && mc[ci]) mc[ci].msgs += n; });
   const unk = {fb:{...Z0, spend:0}, gg:{...Z0, spend:0}};
   (S.crmUtm || []).forEach(([d,sub,ci,l,n,s,r]) => { if (inR(d)){ const c = ci < 0 ? unk[sub] : (sub === 'fb' ? mc : gcs)[ci]; c.zl += l; c.zd += n; c.zs += s; c.zr += r; } });
+  // Zoho leads/deals/sales per Meta ad. Copies of the same ad in several ad sets (same g) are one row; ai -1 = campaign known, ad not saved
+  const za = S.metaAds.map(x => ({...x, ...Z0, spend:0, n:1}));
+  S.metaAdRows.forEach(([d,ai,sp]) => { if (inR(d)) za[ai].spend += sp; });
+  (S.metaAdMsgRows || []).forEach(([d,ai,n]) => { if (inR(d) && za[ai]) za[ai].msgs += n; });
+  mc.forEach(c => c.adUnk = {...Z0, spend:0});
+  const unkWa = {...Z0, spend:0}, plus = (x, l, n, s, r) => { x.zl += l; x.zd += n; x.zs += s; x.zr += r; };
+  (S.crmAd || []).forEach(([d,sub,ci,ai,l,n,s,r]) => { if (!inR(d)) return;
+    if (sub === 'wa') plus(ci < 0 ? unkWa : mc[ci], l, n, s, r);   // WhatsApp leads are not in crmUtm
+    if (ci >= 0) plus(ai < 0 ? mc[ci].adUnk : za[ai], l, n, s, r); });
+  mc.forEach((c, i) => { const by = new Map();
+    za.forEach((x, k) => { if (x.ci !== i || !(x.spend > 0 || x.zl || x.zd)) return; const g = by.get(x.g ?? k);
+      if (!g) by.set(x.g ?? k, {...x}); else { if (x.spend > g.spend) g.id = x.id; ['msgs','zl','zd','zs','zr','spend','n'].forEach(f => g[f] += x[f]); } });
+    c.ads = S.crmAd ? [...by.values()].sort((x, y) => y.zr - x.zr || y.zl - x.zl || y.msgs - x.msgs || y.spend - x.spend) : []; });
   const utm = [['Meta', mc, unk.fb], ['Google', gcs, unk.gg]].map(([nm, cs, u]) => ({nm, unknown:u,
     rows:cs.filter(c => c.spend > 0 || c.zl || c.zd).sort((x, y) => y.zr - x.zr || y.zl - x.zl || y.spend - x.spend)}));
   const ads = S.metaAds.map(x => ({...x, msgs:0, spend:0, impr:0, clicks:0, results:0}));
@@ -570,7 +605,7 @@ function compute(from, to){
   const trend = {labels:idx.map(i => S.days[i]), metaSpend:dayTot(S.metaCampRows, 2), googleSpend:dayTot(S.googleRows, 2),
     metaConv:dayTot(S.metaCampRows, 5), googleConv:dayTot(S.googleRows, 5), band:wa < a ? [a - wa, b - wa] : null};
 
-  return {from, to, label:rangeLabel(from, to), days:b - a + 1, totals, platforms:{meta:M, google:G}, channels,
+  return {unkWa, from, to, label:rangeLabel(from, to), days:b - a + 1, totals, platforms:{meta:M, google:G}, channels,
     revenueBySource:Object.entries(bySrc).sort((x, y) => y[1] - x[1]).map(([k, v]) => ({k, v})),
     funnel:[{k:'חשיפות', v:totals.impr}, {k:'קליקים', v:totals.clicks}, {k:'לידים ב-CRM', v:dig.leads},
       {k:'הזדמנויות', v:dig.deals}, {k:'מכירות', v:dig.sales}, {k:'ביטולים', v:dig.cancel}],
@@ -701,14 +736,7 @@ function render(V){
       <td class="n">${ils(c.spend)}<span class="mini" style="width:${c.spend/mx*60}px"></span></td><td class="n">${c.impr?nf.format(c.impr):'—'}</td><td class="n">${c.clicks?nf.format(c.clicks):'—'}</td>
       <td class="n">${pct(dv(c.clicks, c.impr))}</td><td class="n">${c.impr?ils(c.spend/c.impr*1000):'—'}</td>
       <td class="n">${nf.format(c.results)}</td><td class="n">${c.results?ils(c.spend/c.results):c.type==='שיחות'?'—':c.zl?`<span class="pill good">${c.zl === 1 ? 'ליד אחד' : nf.format(c.zl) + ' לידים'} ב-Zoho</span>`:'<span class="pill warn">ללא המרות</span>'}</td><td class="n">${c.msgs?nf.format(c.msgs):'—'}</td><td class="n">${c.type==='שיחות'&&c.msgs?ils(c.spend/c.msgs):'—'}</td></tr>`).join('') || '<tr><td colspan="10" class="empty">אין הוצאה בטווח הזה.</td></tr>') + '</tbody>';
-  const zc = c => c.msgs && !c.zl && c.type === 'שיחות' ? `<td colspan="6" class="n"><span class="pill warn">${nf.format(c.msgs)} שיחות, עוד לא נרשמות כלידים ב-Zoho</span></td>` : `<td class="n">${nf.format(c.zl)}</td><td class="n">${c.spend && c.zl ? ils(c.spend/c.zl) : '—'}</td><td class="n">${nf.format(c.zd)}</td><td class="n">${nf.format(c.zs)}</td><td class="n">${ils(c.zr)}</td><td class="n">${c.spend ? xf(c.zr/c.spend) : '—'}</td>`;
-  const utmAny = V.utm.some(g => g.rows.length || g.unknown.zl || g.unknown.zd);
-  $('#t-utm').innerHTML = `<thead><tr><th>קמפיין</th><th class="n">הוצאה</th><th class="n">לידים</th><th class="n">עלות לליד</th><th class="n">עסקאות</th><th class="n">מכירות</th><th class="n">שווי מכירות</th><th class="n">ROAS</th></tr></thead><tbody>` +
-    (utmAny ? V.utm.map(g => g.rows.map(c => `<tr><td class="cn">${g.nm} · ${esc(c.name)}<small>${esc(c.full)}</small></td><td class="n">${ils(c.spend)}</td>${zc(c)}</tr>`).join('') +
-      (g.unknown.zl || g.unknown.zd ? `<tr style="color:var(--ink-2)"><td class="cn">${g.nm} · קמפיין לא ידוע<small style="direction:rtl">נרשם ב-Zoho בלי שם קמפיין</small></td><td class="n">—</td>${zc(g.unknown)}</tr>` : '')).join('')
-      : '<tr><td colspan="8" class="empty">אין נתונים בטווח הזה.</td></tr>') + '</tbody>';
-  const uz = V.utm.reduce((t, g) => t + g.unknown.zl, 0);
-  $('#utm-note').textContent = `השיוך לפי מזהה הקמפיין וה-UTM שנשמרו ב-Zoho, ולכן הוא עובד גם כשהפיקסל לא מודד. ${T.paidLeads ? `ב-${nf.format(uz)} מתוך ${nf.format(T.paidLeads)} לידים (${pct(uz/T.paidLeads)}) לא נשמר קמפיין, לכן המספרים לכל קמפיין הם מינימום.` : ''} שיחות וואטסאפ מופיעות כאן רק אחרי שנרשמו כלידים ב-Zoho.`;
+  view = V; renderUtm(V);
   $('#t-google').innerHTML = `<thead><tr><th>קמפיין</th><th class="n">הוצאה</th><th class="n">קליקים</th><th class="n">CTR</th><th class="n">המרות</th><th class="n">עלות להמרה</th><th class="n">נתח חשיפות</th></tr></thead><tbody>` +
     (V.googleCampaigns.map(c => `<tr><td class="cn">${esc(c.name)}<small>${esc(c.full)}</small></td><td class="n">${ils(c.spend)}</td><td class="n">${nf.format(c.clicks)}</td>
       <td class="n">${pct(dv(c.clicks, c.impr))}</td><td class="n">${n1.format(c.results)}</td><td class="n">${ils(dv(c.spend, c.results))}</td><td class="n">${pct(c.is)}</td></tr>`).join('') || '<tr><td colspan="7" class="empty">אין הוצאה בטווח הזה.</td></tr>') + '</tbody>';
@@ -736,6 +764,27 @@ function render(V){
 
   if (first){ revealOnScroll(); first = false; }
   else document.querySelectorAll('.reveal').forEach(e => { e.classList.add('in'); e.querySelectorAll('[data-w]').forEach(b => b.style.width = b.dataset.w + '%'); });
+}
+
+function renderUtm(V){
+  const T = V.totals;
+  const zc = c => c.msgs && !c.zl && c.type === 'שיחות' ? `<td colspan="7" class="n"><span class="pill warn">${nf.format(c.msgs)} שיחות, ${ils(c.spend/c.msgs)} לשיחה · עוד לא נרשמות כלידים ב-Zoho</span></td>`
+    : `<td class="n">${nf.format(c.zl)}</td><td class="n">${c.spend && c.zl ? ils(c.spend/c.zl) : '—'}</td><td class="n">${nf.format(c.zd)}</td><td class="n">${nf.format(c.zs)}</td><td class="n">${c.spend && c.zs ? ils(c.spend/c.zs) : '—'}</td><td class="n">${ils(c.zr)}</td><td class="n">${c.spend ? xf(c.zr/c.spend) : '—'}</td>`;
+  const wa = c => c.type === 'שיחות' && c.msgs && (c.zl || c.zd) ? `${nf.format(c.msgs)} שיחות וואטסאפ, ${ils(c.spend/c.msgs)} לשיחה` : '', sub = a => (a = a.filter(Boolean)).length ? `<small style="direction:rtl">${a.join(' · ')}</small>` : '';
+  const adRow = (x, c) => `<tr class="ad"><td class="cn"><div class="cnf"><img loading="lazy" src="assets/creatives/${x.id}.jpg" alt=""><div class="nm">${esc(x.name)}${sub([x.n > 1 && `רצה ב-${x.n} קבוצות מודעות`, wa({...x, type:c.type})])}</div></div></td><td class="n">${ils(x.spend)}</td>${zc({...x, type:c.type})}</tr>`;
+  const drawer = c => c.ads.map(x => adRow(x, c)).join('') + (c.adUnk.zl || c.adUnk.zd ? `<tr class="ad" style="color:var(--ink-2)"><td class="cn"><div class="cnf"><span class="noimg"></span><div class="nm">מודעה לא ידועה<small>ב-Zoho נשמר הקמפיין בלי המודעה</small></div></div></td><td class="n">—</td>${zc(c.adUnk)}</tr>` : '');
+  const row = (g, c) => { const has = c.ads && c.ads.length > 0, op = has && openC.has(c.full);
+    return `<tr class="${has ? 'has' : ''}${op ? ' open' : ''}" data-c="${esc(c.full)}"><td class="cn"><div class="cnf">${has ? `<button class="tg" aria-expanded="${op}" aria-label="${op ? 'סגירת' : 'פתיחת'} המודעות של ${esc(c.name)}">${op ? '−' : '+'}</button>` : '<span class="sp"></span>'}<div>${g.nm} · ${esc(c.name)}<small>${esc(c.full)}</small>${sub([wa(c)])}</div></div></td><td class="n">${ils(c.spend)}</td>${zc(c)}</tr>${op ? drawer(c) : ''}`; };
+  const utmAny = V.utm.some(g => g.rows.length || g.unknown.zl || g.unknown.zd) || V.unkWa.zl || V.unkWa.zd;
+  $('#t-utm').innerHTML = `<thead><tr><th>קמפיין</th><th class="n">הוצאה</th><th class="n">לידים</th><th class="n">עלות לליד</th><th class="n">עסקאות</th><th class="n">מכירות</th><th class="n">עלות למכירה</th><th class="n">שווי מכירות</th><th class="n">ROAS</th></tr></thead><tbody>` +
+    (utmAny ? V.utm.map(g => g.rows.map(c => row(g, c)).join('') +
+      (g.unknown.zl || g.unknown.zd ? `<tr style="color:var(--ink-2)"><td class="cn"><div class="cnf"><span class="sp"></span><div>${g.nm} · קמפיין לא ידוע<small style="direction:rtl">נרשם ב-Zoho בלי שם קמפיין</small></div></div></td><td class="n">—</td>${zc(g.unknown)}</tr>` : '')).join('')
+      + (V.unkWa.zl || V.unkWa.zd ? `<tr style="color:var(--ink-2)"><td class="cn"><div class="cnf"><span class="sp"></span><div>וואטסאפ · קמפיין לא ידוע<small style="direction:rtl">פניות וואטסאפ שלא נשמרה להן מודעה</small></div></div></td><td class="n">—</td>${zc(V.unkWa)}</tr>` : '')
+      : '<tr><td colspan="9" class="empty">אין נתונים בטווח הזה.</td></tr>') + '</tbody>';
+  const dr = V.utm[0].rows.filter(c => c.ads.length), all = dr.length > 0 && dr.every(c => openC.has(c.full));
+  $('#ads-all').hidden = !dr.length; $('#ads-all').textContent = all ? 'סגירת כל המודעות' : 'פתיחת כל המודעות';
+  const uz = V.utm.reduce((t, g) => t + g.unknown.zl, 0), us = V.utm.reduce((t, g) => t + g.unknown.zs, 0);
+  $('#utm-note').textContent = `השיוך לפי המזהים וה-UTM שנשמרו ב-Zoho, ולכן הוא עובד גם כשהפיקסל לא מודד. ${T.paidLeads ? `ב-${nf.format(uz)} מתוך ${nf.format(T.paidLeads)} לידים (${pct(uz/T.paidLeads)}) וב-${nf.format(us)} מתוך ${nf.format(T.paidSales)} מכירות לא נשמר קמפיין, לכן המספרים לכל קמפיין ומודעה הם מינימום.` : ''} כשלמודעה יש רק מכירה אחת או שתיים, מוקדם להסיק ממנה. הפירוט לפי מודעה קיים ל-Meta. לידים מוואטסאפ משויכים למודעה שפתחה את השיחה, ובשאר הדוח הם נספרים בערוץ וואטסאפ ולא ב-Meta. ליד נספר ביום שבו נרשם ב-Zoho.`;
 }
 
 function split4(vals, f){
